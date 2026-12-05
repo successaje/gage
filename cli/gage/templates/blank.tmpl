@@ -1,0 +1,17 @@
+
+// check returns nil when the property holds for input, or an error that
+// describes the violation.
+//
+//   - Import the code under test ({{.Target}}) and call it here.
+//   - An input you cannot decode is NOT a counterexample: return nil for it.
+//   - A panic in here counts as a break.
+//   - A check that can never fail is worthless, and everyone can read it.
+func check(input string) error {
+	if len(input) > 1024 {
+		return nil
+	}
+	// TODO: decode input (see pg.Ints, pg.Int, pg.Fields), run your code,
+	// and return an error when the property is violated.
+	_ = errors.New
+	return nil
+}

@@ -1,0 +1,32 @@
+// Package {{.Name}} is a Gage claim.
+//
+// The check function below IS the claim: the registry runs it on every
+// revealed input, and pays the pot to the first challenger whose input makes
+// it return an error or panic. Read docs "Writing a good claim" before you
+// stake.
+package {{.Name}}
+
+import (
+{{.Imports}}
+	pg "{{.IfacePath}}"
+	"{{.RegistryPath}}"
+)
+
+// Author is the address that stakes behind this claim. Only this address
+// can open the claim in the registry.
+const Author = address("{{.Author}}")
+
+var id uint64
+
+func init(cur realm) {
+	id = gage.Register(cross(cur), pg.NewClaim(check, pg.Meta{
+		Title:       "{{.Title}}",
+		Property:    "{{.Property}}",
+		WhatBreaks:  "{{.WhatBreaks}}",
+		Target:      "{{.Target}}",
+		InputFormat: "{{.InputFormat}}",
+	}), Author)
+}
+
+// ClaimID returns this claim's id in the registry.
+func ClaimID() uint64 { return id }

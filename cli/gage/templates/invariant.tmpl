@@ -1,0 +1,26 @@
+
+// check assumes the target exports  func Add(a, b int64) (int64, error).
+// The shape is what matters: decode the input, call the code, then verify
+// the result with logic that does not depend on the code under test.
+func check(input string) error {
+	xs, err := pg.Ints(input)
+	if err != nil || len(xs) != 2 {
+		return nil // not a valid input, so not a counterexample
+	}
+	a, b := xs[0], xs[1]
+	sum, addErr := {{.TargetName}}.Add(a, b)
+
+	// Independent oracle: the true sum fits when the signs differ, or when
+	// the wrapped sum keeps the sign of the operands.
+	wrapped := a + b
+	fits := (a >= 0) != (b >= 0) || (wrapped >= 0) == (a >= 0)
+	switch {
+	case addErr == nil && !fits:
+		return errors.New("returned a value although the sum overflows")
+	case addErr == nil && sum != wrapped:
+		return errors.New("returned the wrong sum")
+	case addErr != nil && fits:
+		return errors.New("refused a sum that fits")
+	}
+	return nil
+}

@@ -1,0 +1,34 @@
+package {{.Name}}
+
+import (
+	"strings"
+	"testing"
+
+	"{{.RegistryPath}}"
+)
+
+// These tests run the claim through the real registry code, exactly as a
+// challenger's free query would.
+func holds(input string) bool {
+	return strings.Contains(gage.Try(ClaimID(), input), `"broken":false`)
+}
+
+func TestClaimRegisters(t *testing.T) {
+	if ClaimID() == 0 {
+		t.Fatal("the claim did not register")
+	}
+}
+
+func TestKnownGoodInputsHold(t *testing.T) {
+	for _, in := range []string{ {{- .Samples -}} } {
+		if !holds(in) {
+			t.Fatalf("claim should hold for %q", in)
+		}
+	}
+}
+
+func TestGarbageIsNotACounterexample(t *testing.T) {
+	if !holds("\x00 definitely not a valid input \xff") {
+		t.Fatal("undecodable input must not break the claim")
+	}
+}

@@ -1,0 +1,31 @@
+
+// check assumes the target exports  func Sort([]int64) []int64.
+// Change the call if yours is named differently.
+func check(input string) error {
+	xs, err := pg.Ints(input)
+	if err != nil || len(xs) > 64 {
+		return nil // not a valid input, so not a counterexample
+	}
+	out := {{.TargetName}}.Sort(xs)
+	if len(out) != len(xs) {
+		return errors.New("output has a different length than the input")
+	}
+	for k := 1; k < len(out); k++ {
+		if out[k-1] > out[k] {
+			return errors.New("output is not in ascending order")
+		}
+	}
+	count := map[int64]int{}
+	for _, x := range xs {
+		count[x]++
+	}
+	for _, x := range out {
+		count[x]--
+	}
+	for _, c := range count {
+		if c != 0 {
+			return errors.New("output is not a permutation of the input")
+		}
+	}
+	return nil
+}

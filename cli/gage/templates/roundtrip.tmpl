@@ -1,0 +1,18 @@
+
+// check assumes the target exports
+//
+//	func Format(string) string
+//	func Parse(string) (string, error)
+//
+// Change the calls, and how the input is decoded, to fit your code.
+func check(input string) error {
+	encoded := {{.TargetName}}.Format(input)
+	got, err := {{.TargetName}}.Parse(encoded)
+	if err != nil {
+		return errors.New("Parse rejected Format's own output: " + err.Error())
+	}
+	if got != input {
+		return errors.New("round trip changed the value")
+	}
+	return nil
+}
