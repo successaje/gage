@@ -1,0 +1,138 @@
+export const metadata = {
+  title: "Breaking claims",
+  description: "Commit and reveal explained, in the web app and from the terminal.",
+};
+
+# Breaking claims
+
+If you find an input for which a claim fails, the pot is yours. This page
+explains the two-step process, what it costs, and how not to lose a break.
+
+## Find an input
+
+Start by reading the claim's source. It is short, and it is the only
+authority on what counts as a break.
+
+Then test inputs. A try is a read-only query: it runs the same check the
+registry will run at reveal, costs nothing, and leaves no trace on chain.
+
+- In the web app: the **Try it** console on the claim page.
+- From the terminal: `gage try 3 2,2`.
+- With gnokey:
+  `gnokey query vm/qeval -data 'gno.land/r/gage/gage.Try(3,"2,2")'`
+
+To search instead of guessing, fuzz the claim on your own machine:
+
+```bash
+gage fuzz 3
+```
+
+This downloads the claim and the packages it imports from the chain, runs
+generated inputs through the same guarded check, and minimises the first
+counterexample it finds.
+
+## Why two steps
+
+If you sent the breaking input in one transaction, anyone watching pending
+transactions could copy it and try to get theirs included first. So breaking
+is split in two:
+
+1. **Commit.** You send only a hash of the input, a random salt, your address
+   and the claim id. The hash reveals nothing about the input.
+2. **Reveal.** At least 2 blocks later you send the input and the salt. The
+   registry recomputes the hash, checks that it matches a commit of *yours*,
+   and runs the claim.
+
+Someone who copies your reveal has no matching commit under their own
+address, and cannot have made one in time.
+
+The window: a reveal is accepted from 2 blocks after the commit until 300
+blocks after that. Miss it and the commit is dead. The claim is still open,
+so you can commit again.
+
+<Callout type="warn">
+The first valid reveal to be included wins. If two people find the same bug,
+committing earlier does not reserve the pot. Reveal as soon as your window
+opens.
+</Callout>
+
+## In the web app
+
+1. Open the claim and choose **Break it**. Enter your input.
+2. Read the summary of what you are about to sign, then sign the commit.
+   Before the transaction is sent, the app saves a **receipt** (input, salt,
+   hash) in your browser and offers it as a download. Take the download.
+3. A countdown shows the blocks until your reveal opens. You can leave the
+   page: the break tray in the header keeps your pending commits.
+4. When the window opens, press **Reveal** and sign. If the claim fails, the
+   pot arrives in that transaction.
+
+## From the terminal
+
+```bash
+gage commit 3 2,2     # writes a receipt, then commits the hash
+gage receipts         # shows when each reveal opens and closes
+gage reveal 3         # reveals; pays out if the claim fails
+```
+
+Use `--` before an input that starts with a dash: `gage commit 3 -- -1,5`.
+
+## Receipts
+
+A receipt is everything needed to reveal: the input and the salt. Without the
+salt, a commit can never be revealed, and nobody can recover it for you.
+
+- The CLI writes receipts to `~/.gage/receipts/<chain-id>/` before it
+  broadcasts.
+- The web app stores them in the browser before it asks you to sign, and can
+  export and import them in Settings. The file format is the same, so a
+  commit made in one can be revealed from the other.
+
+```json
+{
+  "version": 1,
+  "chainId": "dev",
+  "registry": "gno.land/r/gage/gage",
+  "claimId": 7,
+  "input": "3,1,2",
+  "salt": "0123456789abcdef0123456789abcdef",
+  "hash": "…64 hex characters…",
+  "challenger": "g1…",
+  "commitHeight": 123,
+  "createdAt": "2026-12-05T08:00:00Z"
+}
+```
+
+Treat a receipt like a password until you have revealed: it contains the
+winning input.
+
+## What it costs
+
+Breaking a claim takes two transactions. Each pays a gas fee, and a storage
+deposit for the bytes it adds to the chain. Gage itself charges nothing.
+
+Measured on a local development chain with the example claims:
+
+| Transaction | Gas used | Storage deposit |
+|---|---|---|
+| Commit | about 7 million | 270,600 ugnot (0.27 GNOT) |
+| Reveal that breaks the claim | about 11 million | 318,400 ugnot (0.32 GNOT) |
+| Reveal that holds | 9 to 10 million | smaller |
+
+Fees and the deposit rate are set by each network and will differ. Give a
+reveal a generous gas limit: a reveal that runs out of gas is rejected and
+still pays its fee. The CLI defaults to 30 million.
+
+A reveal that does not break the claim costs you only the transaction. It is
+recorded on the claim as a failed attempt.
+
+## When a break is not a break
+
+- **The claim rejects your input as malformed.** A well-written check returns
+  "holds" for input it cannot decode. Check the input format.
+- **Your input makes the check run out of gas.** The chain aborts the
+  transaction, so nothing is recorded and nothing is paid. Look for a smaller
+  input that shows the same bug. `gage fuzz` minimises for this reason.
+- **The claim opted out of panics.** If the claim shows "panics do not count
+  as breaks", an input that only makes the code panic will hold.
+- **Someone was first.** Once a claim is Broken it is closed.

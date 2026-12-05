@@ -1,0 +1,89 @@
+export const metadata = {
+  title: "Security model",
+  description: "What the Gage registry defends against, how, and what it cannot defend against.",
+};
+
+# Security model
+
+The registry holds stakes and runs code written by strangers. This page is
+the short version of the threat model. The full text is `SECURITY.md` in the
+repository.
+
+<Callout type="warn">
+The contracts have not been audited by a third party. Stake accordingly.
+</Callout>
+
+## No owner
+
+The registry has no owner, no admin function, no upgrade path and no fee. Its
+parameters are constants in the source. Nobody, including its authors, can
+pause it, change a rule, or move a stake except through the rules below.
+
+## Where stakes can go
+
+A stake has exactly two exits:
+
+- to the challenger who breaks the claim, all of it, at once;
+- back to the backer who put it in, exactly, after the expiry.
+
+There is no early withdrawal. An author can move the expiry later, never
+earlier.
+
+## Running a stranger's claim
+
+- **A claim cannot touch the registry.** Code declared in a claim realm runs
+  with that realm's authority. It receives one string and has no reference to
+  the registry's state or coins.
+- **A claim cannot call back in.** A check has no way to make a
+  state-changing call into the registry. A re-entrancy flag backs this up.
+- **A claim cannot be swapped.** The registry keeps its own copy of the check
+  at registration.
+- **Panics are breaks.** A panic in the check or in the pure code it calls is
+  caught and counted as a break, unless the claim visibly opted out.
+
+## Copy protection
+
+A challenger commits to a hash that binds their input, a salt, their own
+address and the claim id, and reveals at least two blocks later. A copied
+reveal matches no commit of the copier's, so it fails.
+
+## Settlement cannot jump the queue
+
+`Settle` is refused until the expiry has passed and the last pending commit
+has had its full reveal window.
+
+## Every ugnot is accounted for
+
+The registry takes no fee. A break pays the whole pot. A held claim returns
+each backer's exact amount. Nothing is divided, so nothing is rounded.
+`Solvency()` reports the realm's balance next to what it owes.
+
+## What it cannot protect you from
+
+**Vacuous claims.** A check that can never fail looks like any other claim to
+the registry. The source is on chain and shown first for this reason. Read it.
+
+**Checks that depend on hidden conditions.** A check may read state its
+author can change, the caller, or the block height. That is visible in the
+source and is a reason to walk away.
+
+**Claims too expensive to break.** Realm code on Gno cannot read or limit
+gas. If the breaking inputs of a claim run out of gas, the claim cannot be
+broken on chain. A free try that fails with an out-of-gas error instead of a
+result is the warning sign.
+
+**Panics in other realms.** If a check calls into another realm and that
+realm panics, the chain aborts the transaction. It is not recorded as a break.
+
+**An author breaking their own claim.** This is allowed. The author takes the
+pot, including sponsors' stakes, and the claim is recorded as Broken against
+them. If you sponsor a claim, you are trusting the claim, not the author.
+
+**A lost salt.** A commit cannot be revealed without its salt. Keep the
+receipt.
+
+## Reporting
+
+A way to take or lock funds held by the registry is a vulnerability: report
+it privately through the repository's Security tab. A misleading claim is
+not: use the public "Claim report" issue template.

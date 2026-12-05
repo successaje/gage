@@ -1,0 +1,82 @@
+export const metadata = {
+  title: "How Gage works",
+  description: "Stake GNOT behind a claim about your code. Whoever breaks it is paid by the chain.",
+};
+
+# How Gage works
+
+Gage lets a Gno developer back a claim about their code with GNOT. Anyone who
+finds an input that breaks the claim is paid automatically by the chain. No
+judge decides, and nobody can appeal.
+
+## The loop
+
+1. **Throw down.** An author writes a *claim*: a small Gno function that
+   checks one property of their code. They deploy it and lock GNOT behind it
+   until a block height they choose.
+2. **Try it.** Anyone reads the claim's source on chain and runs it on inputs
+   for free.
+3. **Break it.** A challenger who finds an input that fails the claim commits
+   a hash of it, waits two blocks, and reveals it. The registry runs the claim
+   on that input. If it fails, the whole pot goes to the challenger in the
+   same transaction.
+4. **Stand.** If nobody breaks the claim before it expires, every backer gets
+   their stake back and the claim is recorded as **Held**. Held claims add to
+   the author's Standing.
+
+## What a claim is
+
+A claim is a function from an input string to an error:
+
+```go
+func check(input string) error
+```
+
+It returns `nil` when the property holds for that input, and an error that
+describes the violation when it does not. The function lives in its own realm,
+written by the author, which imports the code under test and registers itself
+with the Gage registry when it is deployed.
+
+Because Gno stores source code on chain, the claim you read is the claim that
+runs. The first thing every Gage page shows about a claim is its source.
+
+## The pieces
+
+- **The registry** is one realm. It holds the stakes, records commits, runs
+  claims at reveal, pays out, and keeps the history. It has no owner and takes
+  no fee.
+- **The claim interface** is a small pure package that claims import. It
+  wraps the check so that a panic counts as a break.
+- **A claim realm** is written by an author, one per claim.
+
+## States
+
+| State | Meaning |
+|---|---|
+| Pending | Registered, but the author has not staked yet. It cannot be attacked for money. |
+| Open | Staked. Anyone can commit and reveal against it. |
+| Expiring | Open, and within 600 blocks of its expiry. |
+| Broken | Someone revealed an input that fails the claim and was paid the pot. Final. |
+| Held | The expiry passed unbroken and the stakes were returned. Final. |
+
+## What the money does
+
+- The author's stake, and anything sponsors add, is locked until the expiry.
+  There is no early withdrawal.
+- If the claim is broken, the whole pot goes to the challenger. Backers lose
+  their stake.
+- If the claim holds, each backer gets back exactly what they put in.
+- The registry never takes a cut.
+
+<Callout type="note">
+Every transaction on Gno also pays a gas fee, and a storage deposit for the
+bytes it adds to the chain. Gage does not receive either. See
+[Breaking claims](/docs/breaking-claims) for typical amounts.
+</Callout>
+
+## Where to go next
+
+- [Writing a good claim](/docs/writing-claims)
+- [Breaking claims](/docs/breaking-claims)
+- [Security model](/docs/security)
+- [Standing](/docs/standing)

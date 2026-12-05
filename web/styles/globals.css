@@ -1,0 +1,449 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces/opsz.css";
+
+/*
+ * Gage design tokens. Dark is the default theme; [data-theme="light"] holds
+ * the light values. Every text/background pair used in the UI is checked for
+ * WCAG AA in styles/tokens.test.ts, which reads this file.
+ */
+:root {
+  --bg: #0b0d10;
+  --surface-1: #12151a;
+  --surface-2: #181c22;
+  --border: #232832;
+  --border-strong: #343b48;
+  --text: #e8ecf1;
+  --text-muted: #8a94a3;
+
+  /* Fills: the same in both themes, always paired with --on-accent text. */
+  --ember: #ff7a3d;
+  --held: #3ddc97;
+  --broken: #f2445e;
+  --expiring: #f5b83d;
+  --gold: #e8c46a;
+  --on-accent: #0b0d10;
+
+  /* Inks: accent colours when used as text on the page or a card. */
+  --ember-ink: #ff7a3d;
+  --held-ink: #3ddc97;
+  --broken-ink: #f6657b;
+  --expiring-ink: #f5b83d;
+  --gold-ink: #e8c46a;
+
+  --ember-glow: rgb(255 122 61 / 0.14);
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --scrim: rgb(5 6 8 / 0.66);
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #f6f4f1;
+  --surface-1: #ffffff;
+  --surface-2: #efece7;
+  --border: #ddd8d0;
+  --border-strong: #bdb6ab;
+  --text: #14171c;
+  --text-muted: #566070;
+
+  --ember-ink: #ad3c0a;
+  --held-ink: #0b6e44;
+  --broken-ink: #bd1c36;
+  --expiring-ink: #7d5200;
+  --gold-ink: #6f5310;
+
+  --ember-glow: rgb(255 122 61 / 0.16);
+  --shadow: 0 1px 2px rgb(20 23 28 / 0.06), 0 8px 24px -14px rgb(20 23 28 / 0.18);
+  --scrim: rgb(20 23 28 / 0.4);
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-muted: var(--text-muted);
+  --color-ember: var(--ember);
+  --color-held: var(--held);
+  --color-broken: var(--broken);
+  --color-expiring: var(--expiring);
+  --color-gold: var(--gold);
+  --color-on-accent: var(--on-accent);
+  --color-ember-ink: var(--ember-ink);
+  --color-held-ink: var(--held-ink);
+  --color-broken-ink: var(--broken-ink);
+  --color-expiring-ink: var(--expiring-ink);
+  --color-gold-ink: var(--gold-ink);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-display: "Fraunces Variable", Georgia, serif;
+
+  /* Type scale: 12 / 14 / 16 / 18 / 22 / 28 / 36 / 48 / 64 */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.625rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.875rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.25rem;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.625rem;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.25rem;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4.125rem;
+
+  /* Radii: 6 / 10 / 16 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-card: var(--shadow);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.625rem;
+    min-height: 100dvh;
+  }
+  ::selection {
+    background: var(--ember);
+    color: var(--on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ember);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  /* Amounts and block counts never change width as digits change. */
+  .tnum {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  /* The ember inner glow marks things that have GNOT at stake. */
+  .staked {
+    box-shadow:
+      inset 0 0 0 1px rgb(255 122 61 / 0.28),
+      inset 0 18px 40px -28px var(--ember-glow),
+      var(--shadow);
+  }
+  .skeleton {
+    background: linear-gradient(
+      100deg,
+      var(--surface-2) 30%,
+      var(--border) 50%,
+      var(--surface-2) 70%
+    );
+    background-size: 300% 100%;
+    animation: shimmer 2.4s linear infinite;
+    border-radius: 6px;
+  }
+  .prose-gage {
+    max-width: 68ch;
+  }
+  .prose-gage > * + * {
+    margin-top: 1rem;
+  }
+  .prose-gage h1 {
+    font-family: var(--font-display);
+    font-size: 2.25rem;
+    line-height: 2.625rem;
+    letter-spacing: -0.02em;
+    font-weight: 500;
+  }
+  .prose-gage h2 {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+    font-weight: 600;
+    margin-top: 2.5rem;
+    scroll-margin-top: 6rem;
+  }
+  .prose-gage h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: 1.75rem;
+  }
+  .prose-gage p,
+  .prose-gage li {
+    color: color-mix(in srgb, var(--text) 88%, var(--text-muted));
+  }
+  .prose-gage a {
+    color: var(--ember-ink);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ember-ink) 40%, transparent);
+  }
+  .prose-gage a:hover {
+    text-decoration-color: var(--ember-ink);
+  }
+  .prose-gage ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .prose-gage ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  .prose-gage li + li {
+    margin-top: 0.375rem;
+  }
+  .prose-gage :not(pre) > code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.1em 0.35em;
+  }
+  .prose-gage pre {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.5rem;
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.125rem;
+    overflow-x: auto;
+  }
+  .prose-gage table {
+    width: 100%;
+    font-size: 0.875rem;
+    border-collapse: collapse;
+    display: block;
+    overflow-x: auto;
+  }
+  .prose-gage th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border-strong);
+    padding: 0.5rem 0.75rem 0.5rem 0;
+  }
+  .prose-gage td {
+    border-bottom: 1px solid var(--border);
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    vertical-align: top;
+  }
+  .prose-gage blockquote {
+    border-left: 2px solid var(--border-strong);
+    padding-left: 1rem;
+    color: var(--text-muted);
+  }
+  .prose-gage hr {
+    border-color: var(--border);
+    margin: 2rem 0;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+/* Reduced motion: movement becomes a plain fade or nothing. The data-motion
+   attribute lets a user force it from Settings regardless of the OS. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+[data-motion="reduced"] *,
+[data-motion="reduced"] *::before,
+[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+/* Landing illustrations: paused unless on screen (.illo-on). */
+.illo * {
+  animation-play-state: paused;
+}
+.illo-on * {
+  animation-play-state: running;
+}
+.illo-drop {
+  animation: illo-drop 3.6s var(--ease-out) infinite;
+}
+.illo-dust {
+  opacity: 0;
+  animation: illo-dust 3.6s ease-out infinite;
+}
+.illo-dot {
+  animation: illo-bounce 2.8s ease-in-out infinite;
+}
+.illo-dot-2 {
+  animation-delay: 0.45s;
+}
+.illo-dot-3 {
+  animation-delay: 0.9s;
+}
+.illo-crack,
+.illo-trace,
+.illo-check {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.illo-crack {
+  animation: illo-draw-a 6s ease-out infinite;
+}
+.illo-trace {
+  animation: illo-draw-b 6s ease-out infinite;
+}
+.illo-check {
+  animation: illo-draw-c 6s ease-out infinite;
+}
+@keyframes illo-drop {
+  0% {
+    translate: 0 -46px;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  32%,
+  88% {
+    translate: 0 0;
+    opacity: 1;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes illo-dust {
+  0%,
+  30% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  36% {
+    opacity: 1;
+    scale: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    scale: 1.1;
+  }
+}
+@keyframes illo-bounce {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45% {
+    translate: 54px 0;
+    opacity: 1;
+  }
+  80% {
+    translate: 6px -14px;
+    opacity: 0;
+  }
+  100% {
+    translate: 0 0;
+    opacity: 0;
+  }
+}
+@keyframes illo-draw-a {
+  0%,
+  8% {
+    stroke-dashoffset: 1;
+  }
+  22%,
+  86% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes illo-draw-b {
+  0%,
+  40% {
+    stroke-dashoffset: 1;
+  }
+  62%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes illo-draw-c {
+  0%,
+  60% {
+    stroke-dashoffset: 1;
+  }
+  70%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}

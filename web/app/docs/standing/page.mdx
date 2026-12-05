@@ -1,0 +1,77 @@
+export const metadata = {
+  title: "Standing",
+  description: "How an author's Standing is computed from Held claims.",
+};
+
+# Standing
+
+Standing is an author's public score. It measures how much GNOT stood behind
+their claims, and for how long, without anyone breaking them.
+
+## The formula
+
+For each claim that ends **Held**:
+
+> Standing earned = the sum, over every stretch of blocks during which the pot
+> did not change, of (GNOT in the pot) × (blocks in that stretch)
+
+An author's Standing is the sum over all their Held claims. The unit is
+GNOT·blocks.
+
+In the registry's terms, each stretch is computed from ugnot with floor
+division:
+
+```
+stakeBlocks(ugnot, blocks) = (ugnot / 1000000) * blocks
+                           + (ugnot % 1000000) * blocks / 1000000
+```
+
+Accrual starts at the block the claim was opened and stops at its expiry.
+
+## Rules
+
+- **Only Held claims count.** A Broken claim earns nothing, however long it
+  stood before it broke.
+- **Sponsors' GNOT counts.** Top-ups raise the pot, and the pot is what
+  accrues. Other people putting money behind a claim is part of the signal.
+- **Extending helps.** Moving the expiry later means more blocks.
+- **Settling late does not.** Accrual stops at the expiry block, whenever
+  `Settle` is called.
+- **Standing never goes down.** A broken claim adds to the author's Broken
+  count instead, which is shown next to their Standing.
+
+## A worked example
+
+An author opens a claim at block 1,000 with 2 GNOT, expiring at block 1,100.
+At block 1,040 a sponsor adds 3 GNOT.
+
+| Stretch | Pot | Blocks | GNOT·blocks |
+|---|---|---|---|
+| 1,000 to 1,040 | 2 GNOT | 40 | 80 |
+| 1,040 to 1,100 | 5 GNOT | 60 | 300 |
+
+Nobody breaks it. When the claim is settled, the author earns
+**380 Standing**, the author gets 2 GNOT back and the sponsor gets 3 GNOT
+back.
+
+A smaller case from the local demo: 3 GNOT held for 60 blocks earns 180.
+
+## Projected Standing
+
+While a claim is Open, its page shows the Standing it *would* earn if it
+reached expiry with the current pot. That number is a projection. It becomes
+real only when the claim is settled as Held.
+
+## Recomputing it
+
+Standing is derived entirely from on-chain events: `GageStake`, `GageTopUp`
+and `GageExtend` give the pot and the expiry over time, and `GageHeld`
+carries the amount credited. Anyone can replay them and check the registry's
+arithmetic.
+
+## What Standing is not
+
+It is not a guarantee, a rating of code quality, or a transferable token. A
+high Standing says that claims with money behind them survived for a long
+time in public. It says nothing about whether those claims were strong, so
+read them.

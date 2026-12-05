@@ -1,0 +1,274 @@
+export const metadata = {
+  title: "Writing a good claim",
+  description: "How to write a claim that says something, with good and bad examples.",
+};
+
+# Writing a good claim
+
+A claim is worth exactly as much as what it would take to break it. This page
+shows the shape of a claim, the rules that keep it honest, and the mistakes
+that make it worthless or dangerous to your own stake.
+
+## The shape
+
+A claim realm has three parts: the author, the registration, and the check.
+
+```go
+package sortclaim
+
+import (
+	"errors"
+
+	"gno.land/p/gage/examples/sorts"
+	pg "gno.land/p/gage/gage"
+	"gno.land/r/gage/gage"
+)
+
+// Author is the address that stakes behind this claim.
+const Author = address("g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5")
+
+var id uint64
+
+func init(cur realm) {
+	id = gage.Register(cross(cur), pg.NewClaim(check, pg.Meta{
+		Title:       "sorts.Sort returns a sorted permutation",
+		Property:    "For every list of int64 values, sorts.Sort returns a list in ascending order that contains exactly the same values, each the same number of times, as the input.",
+		WhatBreaks:  "Any list for which the output is out of order, has a different length, or has a different count of some value.",
+		Target:      "gno.land/p/gage/examples/sorts",
+		InputFormat: "Comma-separated integers, for example 3,1,2. Up to 64 values.",
+	}), Author)
+}
+
+func ClaimID() uint64 { return id }
+
+func check(input string) error {
+	xs, err := pg.Ints(input)
+	if err != nil || len(xs) > 64 {
+		return nil // not a valid input, so not a counterexample
+	}
+	out := sorts.Sort(xs)
+	if len(out) != len(xs) {
+		return errors.New("output has a different length than the input")
+	}
+	for k := 1; k < len(out); k++ {
+		if out[k-1] > out[k] {
+			return errors.New("output is not in ascending order")
+		}
+	}
+	count := map[int64]int{}
+	for _, x := range xs {
+		count[x]++
+	}
+	for _, x := range out {
+		count[x]--
+	}
+	for _, c := range count {
+		if c != 0 {
+			return errors.New("output is not a permutation of the input")
+		}
+	}
+	return nil
+}
+```
+
+Deploying the realm registers the claim. It stays Pending until the `Author`
+address calls `Stake`. The throw-down wizard and `gage new` both generate
+this skeleton for you.
+
+## Rules of a good claim
+
+**Say the whole property.** "The output is sorted" is satisfied by a function
+that returns an empty list. "The output is a sorted permutation of the input"
+is not. Ask what the laziest wrong implementation would be, and make sure the
+check catches it.
+
+**Check against something independent.** Recompute the expected answer a
+different way, or check a relation that must hold (a round trip, an invariant,
+a comparison with a slow reference implementation). A check that calls the
+code under test twice and compares the results proves nothing.
+
+**Reject bad inputs by returning nil.** An input the claim cannot decode is
+not a counterexample. If you return an error for it, anyone can take your
+stake with garbage.
+
+**Bound the work.** Cap the input size inside the check (the registry already
+refuses inputs over 4,096 bytes). A check that can be made to run out of gas
+cannot be broken on chain, and readers will treat it as suspicious.
+
+**Keep it pure.** Test pure packages, hold no state, and do not read the
+caller, the block height or the time. A check whose result can change between
+a free try and a paid reveal is one nobody should trust.
+
+**Fill in "What would break this?" honestly.** It is required, it is shown
+next to the property, and it is where a reader decides whether you understand
+your own claim.
+
+## Bad: a vacuous claim
+
+```go
+func check(input string) error {
+	xs, _ := pg.Ints(input)
+	out := sorts.Sort(xs)
+	if len(out) < 0 {
+		return errors.New("negative length")
+	}
+	return nil
+}
+```
+
+This can never fail. The stake behind it is decoration. The registry cannot
+detect this, which is why the source is always the first thing shown. Readers
+will see it, and can file a claim report.
+
+## Bad: garbage breaks it
+
+```go
+func check(input string) error {
+	xs, err := pg.Ints(input)
+	if err != nil {
+		return err // WRONG: "hello" now breaks the claim
+	}
+	...
+}
+```
+
+The author of this claim loses their stake to the first person who types a
+word. Undecodable input must return `nil`.
+
+## Bad: a stateful claim
+
+```go
+var paused bool
+
+func Pause(cur realm) { paused = true } // the author can flip this
+
+func check(input string) error {
+	if paused {
+		return nil // nothing breaks while paused
+	}
+	...
+}
+```
+
+This is legal Gno and the registry will accept it. It is also plainly visible
+in the source: the claim realm has a function that changes what the check
+does. Do not write claims like this, and do not back them.
+
+The same goes for checks that look at who is calling, or at the block height:
+
+```go
+func check(input string) error {
+	if runtime.ChainHeight() > 500000 {
+		return nil // quietly stops checking later
+	}
+	...
+}
+```
+
+## Bad: an unbounded check
+
+```go
+func check(input string) error {
+	n, _ := pg.Int(input)
+	for i := int64(0); i < n; i++ { // n can be 9 quintillion
+		...
+	}
+	return nil
+}
+```
+
+A breaking input that needs more gas than a transaction can carry is not a
+break anyone can claim. Bound the loop.
+
+## Good: a round trip
+
+```go
+func check(input string) error {
+	lines := strings.Split(input, "\n")
+	if len(lines) > 32 {
+		return nil
+	}
+	pairs := []kv.Pair{}
+	for _, line := range lines {
+		f, err := pg.Fields(line, "\t", 2)
+		if err != nil {
+			return nil // not a valid input
+		}
+		pairs = append(pairs, kv.Pair{Key: f[0], Value: f[1]})
+	}
+	got, err := kv.Parse(kv.Format(pairs))
+	if err != nil {
+		return errors.New("Parse rejected Format's output: " + err.Error())
+	}
+	if len(got) != len(pairs) {
+		return errors.New("round trip changed the number of pairs")
+	}
+	for k := range pairs {
+		if got[k] != pairs[k] {
+			return errors.New("round trip changed a pair")
+		}
+	}
+	return nil
+}
+```
+
+Bounded, pure, rejects malformed input, and the property (`Parse(Format(x))`
+equals `x`) is checked completely.
+
+## Good: an independent oracle
+
+```go
+func check(input string) error {
+	xs, err := pg.Ints(input)
+	if err != nil || len(xs) != 2 {
+		return nil
+	}
+	a, b := xs[0], xs[1]
+	sum, addErr := safemath.Add(a, b)
+
+	// Decide independently whether the true sum fits in int64.
+	wrapped := a + b
+	fits := (a >= 0) != (b >= 0) || (wrapped >= 0) == (a >= 0)
+
+	switch {
+	case addErr == nil && !fits:
+		return errors.New("Add returned a value although the sum overflows")
+	case addErr == nil && sum != wrapped:
+		return errors.New("Add returned the wrong sum")
+	case addErr != nil && fits:
+		return errors.New("Add refused a sum that fits in int64")
+	}
+	return nil
+}
+```
+
+The check does not trust `safemath.Add` to tell it whether an overflow
+happened. It works that out by a different route and compares.
+
+## Panics
+
+By default a panic inside the check, or inside the pure code it calls, counts
+as a break, as in Go fuzzing. If the code under test is *documented* to panic
+on some inputs, either filter those inputs out in the check, or opt out for
+the whole claim:
+
+```go
+pg.NewClaim(check, meta, pg.PanicsPass)
+```
+
+The opt-out is recorded and shown on the claim. Expect readers to ask why.
+
+<Callout type="warn">
+Two failures are never breaks, because the chain aborts the transaction
+instead: running out of gas, and a panic raised inside another realm that
+your check calls. Claims about pure packages are not affected by the second.
+</Callout>
+
+## Before you stake
+
+1. Unit test the claim: known good inputs hold, a deliberately broken copy of
+   your code fails.
+2. Attack it yourself: `gage fuzz --dir ./myclaim`.
+3. Read the check once more as a stranger who wants your money.
+4. Choose a stake you can afford to lose and an expiry you are willing to
+   wait for. Neither can be reduced afterwards.
