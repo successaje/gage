@@ -1,0 +1,2 @@
+module = "gno.land/r/gage/examples/quicksortclaim"
+gno = "0.9"

@@ -1,0 +1,2 @@
+module = "gno.land/p/gage/examples/quicksort"
+gno = "0.9"

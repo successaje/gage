@@ -1,0 +1,2 @@
+module = "gno.land/p/gage/examples/kv"
+gno = "0.9"

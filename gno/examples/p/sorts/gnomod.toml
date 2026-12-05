@@ -1,0 +1,2 @@
+module = "gno.land/p/gage/examples/sorts"
+gno = "0.9"
