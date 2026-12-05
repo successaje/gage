@@ -1,0 +1,142 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GNO_VERSION: v1.8.0
+  GO_VERSION: "1.25.x"
+  NODE_VERSION: "24"
+
+jobs:
+  gno:
+    name: Gno packages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      # The gno tools are built from a checkout of the tagged release: the
+      # checkout is also GNOROOT (standard library and examples).
+      - uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: ${{ env.GNO_VERSION }}
+          path: .gnoroot
+      - name: Install gno
+        run: |
+          make -C .gnoroot install.gno
+          echo "GNOROOT=$GITHUB_WORKSPACE/.gnoroot" >> "$GITHUB_ENV"
+      - name: Format check
+        working-directory: gno
+        run: |
+          out="$(gno fmt -diff ./... 2>&1 || true)"
+          if [ -n "$out" ]; then echo "$out"; echo "Run 'make fmt'."; exit 1; fi
+      - name: Lint
+        working-directory: gno
+        run: gno lint ./...
+      - name: Test
+        working-directory: gno
+        run: gno test ./...
+
+  cli:
+    name: CLI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cli/gage
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: cli/gage/go.sum
+      - name: gofmt
+        run: |
+          out="$(gofmt -l .)"
+          if [ -n "$out" ]; then echo "gofmt needed:"; echo "$out"; exit 1; fi
+      - run: go vet .
+      - run: go test .
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          working-directory: cli/gage
+
+  web:
+    name: Web app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: End to end
+    runs-on: ubuntu-latest
+    needs: [gno, cli, web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: cli/gage/go.sum
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/checkout@v4
+        with:
+          repository: gnolang/gno
+          ref: ${{ env.GNO_VERSION }}
+          path: .gnoroot
+      - name: Install gno, gnokey and gnodev
+        run: |
+          make -C .gnoroot install.gno install.gnokey install.gnodev
+          echo "GNOROOT=$GITHUB_WORKSPACE/.gnoroot" >> "$GITHUB_ENV"
+      - name: Start a local chain
+        run: |
+          cd gno
+          nohup gnodev local -no-web -empty-blocks -empty-blocks-interval 1 > ../gnodev.log 2>&1 &
+          for i in $(seq 1 90); do curl -sf http://127.0.0.1:26657/status >/dev/null && exit 0; sleep 1; done
+          cat ../gnodev.log; exit 1
+      - name: Seed example claims
+        run: make seed
+      - name: CLI integration test
+        working-directory: cli/gage
+        run: go test -tags integration -run Gnodev -v .
+      - name: Install web dependencies and browsers
+        working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Playwright
+        working-directory: web
+        run: npm run e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces
+          path: |
+            web/test-results
+            web/playwright-report
+            gnodev.log
+          retention-days: 7

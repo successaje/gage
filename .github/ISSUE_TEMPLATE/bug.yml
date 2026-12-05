@@ -1,0 +1,33 @@
+name: Bug report
+description: Something in the registry, the CLI or the web app does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        If the bug lets someone take or lock funds, do not file it here.
+        Use "Report a vulnerability" on the repository's Security tab instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options: [Registry realm, Claim interface package, CLI, Web app, Docs]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, what you got. Include the exact error text.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. make dev\n2. ..."
+  - type: input
+    id: network
+    attributes:
+      label: Network and versions
+      placeholder: "local gnodev / onyx-1, gno version, browser, commit"

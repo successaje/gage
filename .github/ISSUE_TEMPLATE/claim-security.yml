@@ -1,0 +1,42 @@
+name: Claim report
+description: A deployed claim looks misleading (it can never fail, its check depends on hidden state, it is too expensive to break).
+labels: [claim-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is for problems with a specific claim written by an author.
+        The registry cannot remove or change a claim; a report here helps
+        other people read it with open eyes.
+
+        A flaw in the registry itself is a vulnerability: report it privately
+        through the repository's Security tab, not here.
+  - type: input
+    id: claim
+    attributes:
+      label: Claim
+      description: Network, claim id and claim realm path.
+      placeholder: "onyx-1, claim 12, gno.land/r/g1.../mysortclaim"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is wrong
+      options:
+        - Vacuous (the check can never return an error)
+        - The check does not test the stated property
+        - The check depends on state the author can change
+        - The check reads the caller, the block height or the time
+        - Breaking inputs run out of gas
+        - Panics opted out without a good reason
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Quote the lines of the claim's source that show the problem.
+    validations:
+      required: true
