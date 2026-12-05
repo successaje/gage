@@ -1,0 +1,17 @@
+node_modules/
+.next/
+out/
+dist/
+.env
+.env.local
+.env.*.local
+.gnohome/
+.gage/
+*.log
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+/cli/gage
+/bin/
+*.tsbuildinfo
