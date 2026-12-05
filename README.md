@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="brand/logo/gage-lockup-horizontal.svg" alt="Gage" width="320">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo/gage-lockup-horizontal.svg">
+    <img src="brand/logo/gage-lockup-horizontal-dark.svg" alt="Gage" width="280">
+  </picture>
 </p>
 
 <p align="center"><strong>Stake on your code. The chain pays whoever breaks it.</strong></p>
