@@ -67,6 +67,10 @@ jobs:
       - uses: golangci/golangci-lint-action@v6
         with:
           working-directory: cli/gage
+          # Build the linter with the job's Go: the prebuilt binary is older
+          # than the Go version this module targets and refuses to run.
+          install-mode: goinstall
+          version: latest
 
   web:
     name: Web app
