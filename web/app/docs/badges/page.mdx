@@ -1,0 +1,56 @@
+export const metadata = {
+  title: "Badge guide",
+  description: "Show a live Gage badge in your package README.",
+};
+
+# Badge guide
+
+A Gage badge says how much GNOT is waiting for whoever breaks a claim, and
+for how long nobody has. It is drawn by the registry realm from live state,
+so it cannot say anything the chain does not.
+
+## What it shows
+
+| Claim state | Badge text |
+|---|---|
+| Pending | `not staked yet` |
+| Open | `500 GNOT · unbroken 30d` (just `unbroken` during the first day) |
+| Broken | `500 GNOT · broken` |
+| Held | `held · 15000 standing` |
+
+The left side always reads `gage`. The colour follows the state: ember for
+open, red for broken, green for held, grey for pending.
+
+## Add it to a README
+
+Open the claim on this site and go to its badge page. It previews the badge
+and gives you snippets to copy:
+
+- **Markdown**, for GitHub and most forges;
+- **HTML**, if you want to set a size or alignment;
+- the plain **image URL**.
+
+Link the badge to the claim page, so that a reader who clicks it lands on the
+claim's source.
+
+## Where the image comes from
+
+The registry has a Render path that returns the badge as an SVG:
+
+```bash
+gnokey query vm/qrender -data 'gno.land/r/gage/gage:badge/7'
+```
+
+A README cannot query a chain, so this site fetches that SVG and serves it at
+a stable URL with a short cache time. The site adds nothing to it.
+
+The claim's page on gnoweb shows the same badge inline.
+
+## Honest use
+
+- Put the badge next to the code the claim actually tests. A badge for a
+  claim about one function says nothing about the rest of the package.
+- A badge on a vacuous claim is worse than no badge: the claim's source is one
+  click away.
+- If the claim is broken, the badge says so. Leave it up, fix the code,
+  publish a new claim.

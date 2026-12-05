@@ -1,0 +1,101 @@
+export const metadata = {
+  title: "FAQ",
+  description: "Short answers about stakes, breaks, costs and trust.",
+};
+
+# FAQ
+
+## General
+
+**Who decides whether a claim was broken?**
+Nobody. The registry runs the claim's own check on the revealed input. If the
+check returns an error or panics, the claim is broken and the pot is paid in
+that transaction.
+
+**Is Gage affiliated with Gno.land?**
+No. It is an independent project built on Gno.
+
+**Which networks is it on?**
+It runs on a local development chain today. It has not been deployed to a
+public network yet. The Onyx testnet comes first. Mainnet has to wait until
+GNOT transfers are enabled there.
+
+**Has it been audited?**
+No.
+
+## For authors
+
+**Can I withdraw my stake early?**
+No. It is locked until the expiry you chose. You can move the expiry later,
+never earlier.
+
+**What happens to my stake if my claim is broken?**
+All of it, and everything sponsors added, goes to the challenger.
+
+**Can I fix my code after staking?**
+A published Gno package cannot be changed, so the code your claim imports is
+fixed. You can publish a new version and a new claim. The old claim keeps
+running against the old code until it is broken or expires.
+
+**Why two transactions to throw down a claim?**
+The first deploys your claim realm, which registers it. The second stakes.
+Until you stake, the claim is Pending and cannot be attacked for money.
+
+**Can I break my own claim?**
+Yes. You get the pot, the claim is recorded as Broken against you, and it
+earns no Standing.
+
+**Can someone register a claim in my name?**
+They can deploy a realm that names your address as author. It stays Pending
+and unlisted unless *you* stake on it.
+
+## For breakers
+
+**Does trying an input cost anything?**
+No. A try is a read-only query.
+
+**Why can't I just submit the breaking input?**
+Someone could copy it from your pending transaction. Committing to a hash
+first, bound to your address, makes a copy useless. See
+[Breaking claims](/docs/breaking-claims).
+
+**I lost my salt. Can I still reveal?**
+No. Commit again with a new salt, as long as the claim is still open. Keep
+the receipt file next time.
+
+**I committed first but someone else revealed first. Who wins?**
+The first valid reveal to be included. Committing early does not reserve the
+pot.
+
+**My input crashes the code but the transaction just fails.**
+If it fails with an out-of-gas error, the chain aborted it and nothing was
+recorded. Find a smaller input. If the claim opted out of panics, a crash
+alone does not count.
+
+**What does a failed attempt cost me?**
+The gas fees and storage deposits of your commit and reveal. Nothing else.
+
+## For sponsors
+
+**What do I get for adding to someone's pot?**
+Nothing back but your stake, if the claim holds. Sponsoring is paying for
+attention: a bigger pot gives researchers more reason to look at code you
+depend on.
+
+**What do I risk?**
+Your whole contribution, if anyone breaks the claim, including the author.
+Read the claim first.
+
+## Trust
+
+**What stops an author writing a claim that can never fail?**
+Nothing on chain. The claim's source is public and shown first, the author
+has to state what would break it, and anyone can publish a claim report.
+A stake behind a vacuous claim is worth nothing, and that is visible.
+
+**Can the Gage maintainers move my stake?**
+No. The registry has no owner and no admin function.
+
+**Where do the numbers on this site come from?**
+From the registry realm, by read-only queries against a chain node. There is
+no separate database.

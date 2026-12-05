@@ -59,3 +59,18 @@ stake ledgerclaim    5gnot  50000
 stake safemathclaim  3gnot  60      # expires in about a minute: 'make settle-demo' then makes it Held
 echo "  kvclaim: left Pending on purpose"
 echo "Done."
+
+# Fund the web app's second local dev account (BIP-44 index 1 of the public
+# gnodev test key) so that it can pay gas when playing the challenger.
+DEV2=g1kcdd3n0d472g2p5l8svyg9t0wq6h5857nq992f
+if ! gnokey query "bank/balances/$DEV2" -remote "${GAGE_REMOTE:-127.0.0.1:26657}" 2>/dev/null | grep -q '[1-9][0-9]*ugnot'; then
+  echo "  funding local dev key #2 ($DEV2) with 1000 GNOT"
+  mkdir -p .gnohome
+  if ! gnokey list -home .gnohome 2>/dev/null | grep -q test1; then
+    printf '%s\n\n\n' "source bonus chronic canvas draft south burst lottery vacant surface solve popular case indicate oppose farm nothing bullet exhibit title speed wink action roast" |
+      gnokey add test1 -recover -insecure-password-stdin -home .gnohome >/dev/null 2>&1
+  fi
+  echo | gnokey maketx send -to "$DEV2" -send 1000000000ugnot -gas-fee 1000000ugnot -gas-wanted 2000000 \
+    -broadcast -chainid dev -remote "${GAGE_REMOTE:-127.0.0.1:26657}" -insecure-password-stdin -home .gnohome test1 >/dev/null 2>&1 &&
+    echo "    done" || echo "    could not fund it (is the chain up?)"
+fi

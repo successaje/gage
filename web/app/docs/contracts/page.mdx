@@ -1,0 +1,207 @@
+export const metadata = {
+  title: "Contracts reference",
+  description: "Every exported function of the Gage registry realm and the claim interface package.",
+};
+
+# Contracts reference
+
+Two packages make up Gage on chain. Paths below are the local ones; on a
+public network the namespace segment is the deployer's.
+
+- Registry realm: `gno.land/r/gage/gage`
+- Claim interface (pure package): `gno.land/p/gage/gage`
+
+Amounts are in ugnot (1 GNOT = 1,000,000 ugnot). Heights are block heights.
+
+## Registry: parameters
+
+All constants. Nobody can change them.
+
+| Constant | Value | Meaning |
+|---|---|---|
+| `Denom` | `"ugnot"` | the only accepted coin |
+| `MinStake` | 1,000,000 | smallest first stake and smallest top-up |
+| `MinDuration` | 30 | fewest blocks between staking and expiry |
+| `MaxDuration` | 20,000,000 | most blocks between staking (or extending) and expiry |
+| `RevealDelay` | 2 | blocks between a commit and the earliest reveal |
+| `RevealWindow` | 300 | blocks a reveal stays possible after that |
+| `ExpiringWindow` | 600 | an Open claim this close to expiry is reported as "expiring" |
+| `MaxBackers` | 64 | distinct backers per claim |
+| `MaxLiveCommits` | 8 | pending commits per challenger per claim |
+
+## Registry: transactions
+
+These are crossing functions, called with a signed transaction.
+
+```go
+func Register(cur realm, c gage.Claim, author address) uint64
+```
+Records a claim and returns its id. Must be called by a deployed realm
+(normally from its `init`); that realm's path becomes the claim's source. One
+claim per realm. The claim is Pending until `author` stakes.
+
+```go
+func Stake(cur realm, id uint64, expiry int64)
+```
+Opens a Pending claim. Only the claim's author, as a direct user call, with at
+least `MinStake` ugnot attached. `expiry` must be between `MinDuration` and
+`MaxDuration` blocks ahead.
+
+```go
+func TopUp(cur realm, id uint64)
+```
+Adds the attached ugnot (at least `MinStake`) to the pot of an Open,
+unexpired claim. Anyone can call it. Same terms as the author's stake.
+
+```go
+func ExtendExpiry(cur realm, id uint64, newExpiry int64)
+```
+Moves the expiry later. Author only, while the claim is Open and unexpired.
+
+```go
+func Commit(cur realm, id uint64, hash string)
+```
+Records a commit hash for the caller against an Open, unexpired claim. The
+hash is `CommitHash(input, salt, caller, id)`. No coins.
+
+```go
+func Reveal(cur realm, id uint64, input, salt string) string
+```
+Opens the caller's matching commit and runs the claim on `input`. Valid from
+`RevealDelay` blocks after the commit for `RevealWindow` blocks. Returns
+`"broken"` (the whole pot has been sent to the caller) or `"holds"` (recorded
+as a failed attempt).
+
+```go
+func Settle(cur realm, id uint64)
+```
+Closes an expired, unbroken claim: returns each backer's exact stake, marks
+the claim Held and credits the author's Standing. Anyone can call it once the
+expiry has passed and the last pending commit's reveal window has closed.
+
+## Registry: read-only functions
+
+Called with `vm/qeval`. Each returns a JSON string unless noted.
+
+| Function | Returns |
+|---|---|
+| `Try(id uint64, input string)` | `{broken, panicked, reason}`: the result of running the claim on an input, with no state change |
+| `CommitHash(input, salt string, challenger address, id uint64)` | the commit hash, as a plain string |
+| `Params()` | the constants above, plus `maxInput` and `minSaltLen` |
+| `Stats()` | height, claim counts by state, ugnot locked, paid out and returned |
+| `Solvency()` | the realm's ugnot balance, the sum it owes, and whether balance covers it |
+| `ClaimCount()` | number of registered claims (an int); ids run from 1 |
+| `ClaimIDByPath(path string)` | the id registered by a claim realm, or 0 (a uint64) |
+| `GetClaim(id uint64)` | one claim in full, including metadata, backers and outcome |
+| `ListClaims(state string, offset, limit int)` | claims newest first; `state` is `""` (all but pending), `pending`, `open`, `expiring`, `broken` or `held` |
+| `GetCommits(id uint64, offset, limit int)` | the claim's commits and reveals, oldest first |
+| `PendingCommits(addr address)` | the address's commits that can still be revealed |
+| `GetProfile(addr address)` | Standing, authored claims, breaks and earnings, backed claims |
+| `TopAuthors(limit int)` | authors by Standing |
+| `TopBreakers(limit int)` | challengers by ugnot earned |
+| `ListActivity(offset, limit int)` | the activity log, newest first |
+| `ClaimActivity(id uint64, limit int)` | the activity of one claim |
+| `BadgeSVG(id uint64)` | the claim's badge as an SVG string |
+
+Page sizes are capped at 100.
+
+## Registry: Render paths
+
+For gnoweb and `vm/qrender`.
+
+| Path | Page |
+|---|---|
+| (empty) | overview and open claims |
+| `claim/<id>` | one claim |
+| `author/<address>` | an author's Standing and claims |
+| `breakers` | challengers by GNOT earned |
+| `held` | claims that expired unbroken |
+| `badge/<id>` | the raw SVG badge |
+
+## Registry: events
+
+| Event | Attributes |
+|---|---|
+| `GageRegister` | claim, path, author |
+| `GageStake` | claim, from, amount, expiry |
+| `GageTopUp` | claim, from, amount, pot |
+| `GageExtend` | claim, from, to |
+| `GageCommit` | claim, challenger, hash, revealFrom, revealUntil |
+| `GageReveal` | claim, challenger, result (`holds`) |
+| `GageBreak` | claim, challenger, amount, reason |
+| `GageWithdraw` | claim, to, amount (one per backer at settlement) |
+| `GageHeld` | claim, author, returned, standing |
+
+## Claim interface: building a claim
+
+```go
+type CheckFn func(input string) error
+```
+The check. `nil` means the property holds for the input.
+
+```go
+type Meta struct {
+	Title       string // up to 80 bytes, required
+	Property    string // up to 600 bytes, required
+	WhatBreaks  string // up to 600 bytes, required
+	Target      string // up to 200 bytes, required: import path of the code under test
+	InputFormat string // up to 200 bytes
+}
+func (m Meta) Validate() error
+```
+The claim's description. Copied by the registry at registration and never
+changed.
+
+```go
+func NewClaim(fn CheckFn, meta Meta, opts ...Option) Claim
+```
+Wraps `fn` in the panic guard and attaches `meta`. Panics on a nil function
+or invalid metadata, which fails the claim realm's deployment.
+
+```go
+const PanicsBreak Option = iota // default: a panic is a break
+const PanicsPass                // opt out: a panic counts as "holds"
+```
+
+```go
+type Result struct {
+	Broken   bool
+	Panicked bool
+	Reason   string
+}
+func (c Claim) Check(input string) Result
+func (c Claim) Valid() bool
+func (c Claim) Meta() Meta
+func (c Claim) PanicsPass() bool
+```
+`Check` runs the guarded check. Inputs longer than `MaxInput` (4,096 bytes)
+are never breaks. `Valid` reports whether the claim was built with `NewClaim`.
+
+## Claim interface: commit hash
+
+```go
+func CommitHash(input, salt string, challenger address, claimID uint64) string
+func ValidHash(h string) bool
+const MinSaltLen = 16
+```
+
+`CommitHash` is the lowercase hex SHA-256 of
+
+```
+gage/v1|<len(input)>:<input>|<len(salt)>:<salt>|<len(challenger)>:<challenger>|<claimID>
+```
+
+with lengths in bytes, in decimal. Test vector: input `3,1,2`, salt
+`0123456789abcdef`, challenger `g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5`,
+claim 7 gives
+`347159528c663a963c40cdcc423928669835f6718b8db50b37c7fb27a014034c`.
+
+## Claim interface: input decoders
+
+| Function | Decodes |
+|---|---|
+| `Ints(input string) ([]int64, error)` | `3,1,2` (spaces allowed; empty string is the empty list) |
+| `Int(input string) (int64, error)` | one base-10 integer |
+| `Uint(input string) (uint64, error)` | one base-10 unsigned integer |
+| `Fields(input, sep string, n int) ([]string, error)` | exactly `n` fields split on `sep`, untrimmed |
+| `FormatInts(xs []int64) string` | the inverse of `Ints` |
