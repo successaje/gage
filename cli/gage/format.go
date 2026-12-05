@@ -98,13 +98,6 @@ func roughDuration(d time.Duration) string {
 	return fmt.Sprintf("%dd %dh", s/86400, s%86400/3600)
 }
 
-func shortAddr(a string) string {
-	if len(a) < 16 {
-		return a
-	}
-	return a[:8] + "…" + a[len(a)-4:]
-}
-
 // ---- colour ----
 
 var useColor = term.IsTerminal(int(os.Stdout.Fd())) && os.Getenv("NO_COLOR") == "" && os.Getenv("TERM") != "dumb"

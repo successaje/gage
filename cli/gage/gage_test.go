@@ -139,7 +139,9 @@ func TestReceiptRoundTrip(t *testing.T) {
 	// A tampered receipt is refused.
 	bad := strings.Replace(string(b), "3,1,2", "3,1,3", 1)
 	file := filepath.Join(t.TempDir(), "bad.json")
-	os.WriteFile(file, []byte(bad), 0o600)
+	if err := os.WriteFile(file, []byte(bad), 0o600); err != nil {
+		t.Fatal(err)
+	}
 	if _, err := loadReceipt(file); err == nil {
 		t.Fatal("a receipt whose hash does not match must be refused")
 	}
