@@ -11,8 +11,7 @@ that exist and were verified.
   - Interface package: _not deployed yet_
   - Example claims: _not deployed yet_
   - A claim broken on chain by the demo: _not yet_
-- [ ] **Public repository.** The code is in a local git repository; it has not
-      been pushed.
+- [x] **Public repository.** https://github.com/successaje/gage (Apache-2.0).
 - [x] **Genuine Gno component.** The registry realm, the claim interface
       package and five example claims are written in Gno and pass
       `gno test ./...` on Gno v1.8.0. The full break (stake, commit, reveal,
@@ -44,9 +43,18 @@ that exist and were verified.
 - [x] The namespace rewrite in `scripts/deploy-testnet.sh`: the rewritten
       packages lint cleanly and the example claims pass their tests through
       the rewritten registry.
+- [x] Web unit and component tests (90), and the Playwright journey on a local
+      gnodev chain: browse without a wallet, throw down a claim on the buggy
+      sort, try an input, commit and reveal as a second account, see the
+      payout, and see a second claim Held after its expiry.
+- [x] Every page renders without console errors or sideways scroll in dark
+      and light, at 1280px and 375px (automated), plus a visual pass.
+- [x] Lighthouse on a production build against the local chain: landing and
+      claim page both 100 for performance, accessibility, best practices and
+      SEO.
 
 ## Not verified
 
 - [ ] `scripts/deploy-testnet.sh` end to end against Onyx (no key).
 - [ ] The Adena adapter against the real extension.
-- [ ] The CI workflow on GitHub (the repository has not been pushed).
+- [ ] The CI workflow on GitHub: see the Actions tab for the first runs.
