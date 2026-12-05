@@ -1,0 +1,2 @@
+module = "gno.land/r/gage/tests/evil"
+gno = "0.9"
