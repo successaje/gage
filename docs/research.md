@@ -266,3 +266,16 @@ Source: <https://docs.adena.app/integrations/> (pages "Establish connection",
 - `github.com/gnolang/gno/gno.land/pkg/gnoclient` provides `QEval`, `Render`,
   `Call`, and signers from a gnokey keybase or from a mnemonic held in
   memory. The CLI is built on it.
+
+## Notes from building the web client
+
+- The `status` JSON-RPC method takes one optional parameter (`heightGte`). Over
+  HTTP POST it refuses an empty positional list (`"params": []` gives
+  `Invalid params: expected 1 parameters ([heightGte]), got 0`); an empty
+  object (`"params": {}`) works. Found with the end-to-end tests on gnodev,
+  Gno v1.8.0.
+- `vm/qeval` responses do not report gas used, so a client cannot show the gas
+  cost of a check from a query alone.
+- A transaction lands a block or two after the height a client last read.
+  Clients that turn "open for N blocks" into an absolute expiry add a small
+  margin, otherwise a stake for exactly `MinDuration` blocks is refused.

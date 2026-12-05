@@ -164,7 +164,7 @@ Standing: other people risking money on a claim is part of the signal.
 `GageTopUp`, `GageExtend` and `GageHeld` events. Settling late earns nothing
 extra, because accrual stops at the expiry.
 
-## 8. Gas cannot be metered in the realm, so interfaces measure and show it
+## 8. Gas cannot be metered in the realm, so the interfaces flag it
 
 **Context.** A claim whose breaking inputs run out of gas is effectively
 unbreakable. Realm code cannot read or limit gas (Research 8).
@@ -175,8 +175,11 @@ enforced: a try is a free query that runs the same check, so a check that is
 too heavy shows up as a query that fails with an out-of-gas error instead of
 returning a result, and a reveal can be dry-run with
 `gnokey maketx call -simulate only` to read its gas before paying for it. The
-interfaces surface this next to the claim and flag claims whose checks are
-expensive as possibly unbreakable by gas.
+web app's try-it console flags an input whose query runs out of gas
+("Suspicious: the check ran out of gas") and explains that such an input
+cannot be proven on chain. It does not show a gas number for a claim: a query
+does not report the gas it used, and we did not find a way to measure a check
+without a signed transaction.
 
 **Consequences.** This is transparency, not prevention. It is listed as a
 known limit in `SECURITY.md`.

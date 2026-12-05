@@ -24,8 +24,18 @@ first testnet deployment.
   commit and reveal rules, expiry rules, Render output; a hostile claim realm.
 - **CLI** (`gage`): `status`, `list`, `try`, `fuzz` with minimisation,
   `commit`, `reveal`, `receipts`, `stake`, `topup`, `extend`, `settle`, `new`.
-- **Web app foundations**: RPC client, typed registry client, commit hash,
-  break receipts compatible with the CLI, Adena adapter, local dev wallet.
+- **Web app** (Next.js): landing, explore, claim page with a free try-it
+  console and the commit and reveal flow, throw-down wizard (deploy, test,
+  then stake), break tray and receipts, profile, Hall, activity, docs, badge
+  page, settings, style guide, error pages, share images and a sitemap.
+  Reads go straight to the chain over RPC; writes go through Adena or, on a
+  local chain, the public gnodev test key. Dark and light themes.
+- **Web tests**: unit tests for the protocol helpers, formatting, templates
+  and design-token contrast; component tests; a Playwright journey on a local
+  chain (browse, throw down, try, commit, reveal, payout, Held) and a check
+  that every page renders cleanly in both themes at desktop and phone widths.
+- **Brand kit** (`brand/`): mark, wordmark, lockups, favicons, app icon,
+  custom icons, share-image template, palette and type notes.
 - **Tooling**: Makefile, local seed script, testnet deploy script, CI
   workflow, issue and pull request templates.
 - **Docs**: research notes, decision records, architecture, threat model,
@@ -36,3 +46,5 @@ first testnet deployment.
 - No deployment on a public network.
 - The Adena adapter follows Adena's documentation but has not been run
   against the extension.
+- No demo video or GIF has been recorded.
+- The CI workflow has not run on GitHub yet.
