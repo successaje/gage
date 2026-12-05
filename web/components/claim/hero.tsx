@@ -89,6 +89,7 @@ export function ClaimHero({
           </div>
           <div
             aria-hidden="true"
+            inert
             className={cn(base, "absolute inset-0")}
             style={{ clipPath: RIGHT, translate: split ? "1px 0" : "0 0", transition: "translate 180ms ease-out" }}
           >

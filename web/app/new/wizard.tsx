@@ -26,12 +26,13 @@ import {
 import { gnowebUrl } from "@/lib/gno/networks";
 import { NotDeployedError, registry } from "@/lib/gno/registry";
 import { abciQuery, RpcError } from "@/lib/gno/rpc";
-import { useBalance, useClaim, useHeight, useProtocol, useSource } from "@/lib/hooks/chain";
+import { useBalance, useClaim, useProtocol, useSource } from "@/lib/hooks/chain";
 import { useNetwork } from "@/lib/hooks/settings";
 import { useWallet } from "@/lib/hooks/wallet";
 
 const STEPS = ["Template", "Target", "Write", "Describe", "Deploy", "Test", "Stake"] as const;
 const DRAFT_KEY = "gage.draft.v1";
+const EXPIRY_MARGIN = 3;
 
 const empty: ClaimDraft = {
   template: "sort",
@@ -50,7 +51,6 @@ export default function Wizard() {
   const sp = useSearchParams();
   const { address, requestConnect, deploy, call } = useWallet();
   const params = useProtocol();
-  const height = useHeight();
   const bal = useBalance(address);
 
   // The wizard is rendered in the browser only (see wizard-loader.tsx), so
@@ -548,13 +548,21 @@ export default function Wizard() {
         explanation={{
           send: <Amount ugnot={amount ?? 0} />,
           to: "The Gage registry realm, which holds it in this claim's pot.",
-          get: `An open claim until block ${formatInt((height.data ?? 0) + (blocks || 0))}, and ${formatInt(standingFor(amount ?? 0, blocks || 0))} Standing if it holds.`,
+          get: (
+            <>
+              An open claim for at least <BlockSpan blocks={blocks || 0} />, and about{" "}
+              {formatInt(standingFor(amount ?? 0, blocks || 0))} Standing if it holds.
+            </>
+          ),
           risk: "Anyone who reveals an input that fails your check gets the whole pot at once. That includes inputs you did not think of, and inputs that make your check panic.",
           undo: "No. There is no early withdrawal. You can move the expiry later, never earlier.",
         }}
         onConfirm={async () => {
+          // The registry takes an absolute block height. The transaction lands
+          // a block or two after this read, so a small margin keeps the claim
+          // open for at least the number of blocks asked for.
           const h = (await registry.stats(net)).height;
-          await call({ func: "Stake", args: [String(claimId), String(h + blocks)], send: amount! });
+          await call({ func: "Stake", args: [String(claimId), String(h + blocks + EXPIRY_MARGIN)], send: amount! });
           await pending.refetch();
           setDone(true);
         }}
