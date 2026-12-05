@@ -12,8 +12,8 @@ export function Select<T extends string>({
   className,
 }: {
   value: T;
-  onChange(v: T): void;
-  options: { value: T; label: string; disabled?: boolean }[];
+  onChange: (v: NoInfer<T>) => void;
+  options: { value: NoInfer<T>; label: string; disabled?: boolean }[];
   /** Accessible name. */
   label: string;
   className?: string;

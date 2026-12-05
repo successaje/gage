@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as D from "@radix-ui/react-dialog";
 import { CornerDownLeft, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -28,12 +28,23 @@ interface Item {
 }
 
 /** ⌘K: jump to a claim, an address or a page. */
-export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChange(o: boolean): void }) {
+export function CommandMenu({ open, onOpenChange: change }: { open: boolean; onOpenChange(o: boolean): void }) {
   const router = useRouter();
   const claims = useClaims("");
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const listRef = useRef<HTMLUListElement>(null);
+  // Every opening starts from an empty query.
+  const onOpenChange = useCallback(
+    (o: boolean) => {
+      if (o) {
+        setQ("");
+        setActive(0);
+      }
+      change(o);
+    },
+    [change],
+  );
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,13 +56,6 @@ export function CommandMenu({ open, onOpenChange }: { open: boolean; onOpenChang
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onOpenChange]);
-
-  useEffect(() => {
-    if (open) {
-      setQ("");
-      setActive(0);
-    }
-  }, [open]);
 
   const items = useMemo<Item[]>(() => {
     const t = q.trim().toLowerCase();

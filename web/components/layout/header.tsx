@@ -60,7 +60,6 @@ export function Header() {
     window.addEventListener("scroll", on, { passive: true });
     return () => window.removeEventListener("scroll", on);
   }, []);
-  useEffect(() => setMenu(false), [pathname]);
 
   const iconBtn =
     "relative grid size-9 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-text pointer-coarse:size-11";
@@ -149,7 +148,7 @@ export function Header() {
       <Sheet open={menu} onOpenChange={setMenu} title="Menu" side="top">
         <nav aria-label="Mobile" className="-mx-2 flex flex-col">
           {[...NAV, { href: "/new", label: "Throw down a gage" }, { href: "/me/breaks", label: "Your breaks" }, { href: "/settings", label: "Settings" }].map((n) => (
-            <Link key={n.href} href={n.href} className="flex h-14 items-center rounded-md px-3 text-lg font-medium hover:bg-surface-2">
+            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="flex h-14 items-center rounded-md px-3 text-lg font-medium hover:bg-surface-2">
               {n.label}
             </Link>
           ))}

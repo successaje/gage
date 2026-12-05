@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { LogOut, Settings, User, Wallet } from "lucide-react";
 import { Amount, Avatar } from "@/components/ui/basics";
@@ -17,13 +17,8 @@ export function ConnectDialog() {
   const net = useNetwork();
   const { connectOpen, setConnectOpen, connect, connecting } = useWallet();
   const [error, setError] = useState<string | null>(null);
-  const [hasAdena, setHasAdena] = useState(false);
-  useEffect(() => {
-    if (connectOpen) {
-      setHasAdena(adenaInstalled());
-      setError(null);
-    }
-  }, [connectOpen]);
+  // The dialog only ever opens in the browser, so this is safe to read here.
+  const hasAdena = connectOpen && adenaInstalled();
 
   const go = async (c: WalletChoice) => {
     setError(null);
@@ -40,7 +35,10 @@ export function ConnectDialog() {
   return (
     <Dialog
       open={connectOpen}
-      onOpenChange={setConnectOpen}
+      onOpenChange={(o) => {
+        setError(null);
+        setConnectOpen(o);
+      }}
       title="Connect a wallet"
       description={`You only need a wallet to stake, commit or reveal. Reading is always free. Network: ${net.name}.`}
     >

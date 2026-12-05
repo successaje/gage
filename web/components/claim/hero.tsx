@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { cn } from "@/lib/cn";
 import { formatGnot } from "@/lib/format";
@@ -51,8 +51,7 @@ export function ClaimHero({
 }) {
   const { reducedMotion } = useSettings();
   const [split, setSplit] = useState(false);
-  const done = useRef(onEffectEnd);
-  done.current = onEffectEnd;
+  const done = useEffectEvent(onEffectEnd);
 
   useEffect(() => {
     if (!effect) return;
@@ -62,7 +61,7 @@ export function ClaimHero({
     }
     const t = setTimeout(() => {
       setSplit(false);
-      done.current();
+      done();
     }, 950);
     return () => {
       clearTimeout(t);

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
 import { DEFAULT_NETWORK, NETWORKS, type Network, type NetworkId } from "@/lib/gno/networks";
 
 export type Theme = "dark" | "light";
@@ -19,47 +19,67 @@ interface Settings {
 
 const Ctx = createContext<Settings | null>(null);
 
-function stored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
-  if (typeof localStorage === "undefined") return fallback;
-  const v = localStorage.getItem(key) as T | null;
-  return v && allowed.includes(v) ? v : fallback;
+// Settings live in localStorage. Components read them through
+// useSyncExternalStore, so the server render and the first client render
+// agree (both use the fallback) and the stored value applies right after.
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((l) => l());
+function subscribe(l: () => void) {
+  listeners.add(l);
+  window.addEventListener("storage", l);
+  return () => {
+    listeners.delete(l);
+    window.removeEventListener("storage", l);
+  };
 }
 
-export function SettingsProvider({ children }: { children: React.ReactNode }) {
-  // Start from the defaults so server and first client render agree, then
-  // read the stored choices.
-  const [networkId, setNetworkId] = useState<NetworkId>(DEFAULT_NETWORK);
-  const [theme, setThemeState] = useState<Theme>("dark");
-  const [motion, setMotionState] = useState<Motion>("system");
-  const [osReduced, setOsReduced] = useState(false);
+function useStored<T extends string>(key: string, allowed: readonly T[], fallback: T): T {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const v = localStorage.getItem(key) as T | null;
+      return v && allowed.includes(v) ? v : fallback;
+    },
+    () => fallback,
+  );
+}
 
-  useEffect(() => {
-    const id = stored<NetworkId>("gage.network", ["local", "onyx"], DEFAULT_NETWORK);
-    setNetworkId(id);
-    setThemeState(stored<Theme>("gage.theme", ["dark", "light"], "dark"));
-    setMotionState(stored<Motion>("gage.motion", ["system", "reduced"], "system"));
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setOsReduced(mq.matches);
-    const on = () => setOsReduced(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
+function write(key: string, value: string) {
+  localStorage.setItem(key, value);
+  notify();
+}
+
+function subscribeMotion(l: () => void) {
+  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  mq.addEventListener("change", l);
+  return () => mq.removeEventListener("change", l);
+}
+
+const NETWORK_IDS = ["local", "onyx"] as const;
+const THEMES = ["dark", "light"] as const;
+const MOTIONS = ["system", "reduced"] as const;
+
+export function SettingsProvider({ children }: { children: React.ReactNode }) {
+  const networkId = useStored<NetworkId>("gage.network", NETWORK_IDS, DEFAULT_NETWORK);
+  const theme = useStored<Theme>("gage.theme", THEMES, "dark");
+  const motion = useStored<Motion>("gage.motion", MOTIONS, "system");
+  const osReduced = useSyncExternalStore(
+    subscribeMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => false,
+  );
 
   const setNetwork = useCallback((id: NetworkId) => {
-    if (!NETWORKS[id].enabled) return;
-    localStorage.setItem("gage.network", id);
-    setNetworkId(id);
+    if (NETWORKS[id].enabled) write("gage.network", id);
   }, []);
   const setTheme = useCallback((t: Theme) => {
-    localStorage.setItem("gage.theme", t);
     document.documentElement.dataset.theme = t;
-    setThemeState(t);
+    write("gage.theme", t);
   }, []);
   const setMotion = useCallback((m: Motion) => {
-    localStorage.setItem("gage.motion", m);
     if (m === "reduced") document.documentElement.dataset.motion = "reduced";
     else delete document.documentElement.dataset.motion;
-    setMotionState(m);
+    write("gage.motion", m);
   }, []);
 
   const value = useMemo<Settings>(

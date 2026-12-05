@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, ExternalLink, ShieldCheck } from "lucide-react";
 import { cleanTitle, isExample } from "@/components/claim/claim-card";
 import { ClaimHero, CountUp, type HeroEffect } from "@/components/claim/hero";
@@ -32,16 +32,14 @@ export function ClaimView({ id }: { id: number }) {
   const [won, setWon] = useState<number | null>(null);
 
   // If the claim changes state while someone is watching, play the moment.
-  const prev = useRef<string | undefined>(undefined);
-  useEffect(() => {
-    const s = q.data?.state;
-    if (prev.current && s && prev.current !== s) {
-      if (s === "broken") setEffect("break");
-      else if (s === "held") setEffect("held");
-      else if (prev.current === "pending") setEffect("seal");
-    }
-    prev.current = s;
-  }, [q.data?.state]);
+  const state = q.data?.state;
+  const [seen, setSeen] = useState(state);
+  if (state !== seen) {
+    setSeen(state);
+    if (seen && state === "broken") setEffect("break");
+    else if (seen && state === "held") setEffect("held");
+    else if (seen === "pending" && state) setEffect("seal");
+  }
 
   if (!Number.isInteger(id) || id <= 0) return <NotFound />;
   if (q.isError) {

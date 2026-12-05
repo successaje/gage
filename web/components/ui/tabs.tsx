@@ -15,8 +15,8 @@ export function Tabs<V extends string>({
   label,
 }: {
   value: V;
-  onChange(v: V): void;
-  tabs: { value: V; label: string; count?: number }[];
+  onChange: (v: NoInfer<V>) => void;
+  tabs: { value: NoInfer<V>; label: string; count?: number }[];
   children: React.ReactNode;
   className?: string;
   label: string;

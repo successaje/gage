@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   adenaWallet, devWallet, type CallMsg, type DeployMsg, type TxResult, type WalletAdapter,
@@ -38,7 +38,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [choice, setChoice] = useState<WalletChoice | null>(null);
   const [connecting, setConnecting] = useState(false);
   const [connectOpen, setConnectOpen] = useState(false);
-  const adapter = useRef<WalletAdapter | null>(null);
+  const [adapter, setAdapter] = useState<WalletAdapter | null>(null);
 
   const connect = useCallback(
     async (c: WalletChoice) => {
@@ -46,7 +46,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       try {
         const a = adapterFor(c);
         const addr = await a.connect(net);
-        adapter.current = a;
+        setAdapter(a);
         setAddress(addr);
         setChoice(c);
         localStorage.setItem("gage.wallet", c);
@@ -61,7 +61,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   );
 
   const disconnect = useCallback(() => {
-    adapter.current = null;
+    setAdapter(null);
     setAddress(null);
     setChoice(null);
     localStorage.removeItem("gage.wallet");
@@ -70,14 +70,18 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   // Restore the previous session quietly. The dev wallet only exists on the
   // local chain, so switching network away from it disconnects.
   useEffect(() => {
-    const saved = localStorage.getItem("gage.wallet") as WalletChoice | null;
-    if (!saved) return;
-    if (saved !== "adena" && net.id !== "local") {
-      disconnect();
-      return;
-    }
-    if (saved === "adena" && !window.adena) return;
-    connect(saved).catch(() => disconnect());
+    const restore = async () => {
+      const saved = localStorage.getItem("gage.wallet") as WalletChoice | null;
+      if (!saved) return;
+      if (saved === "adena" && !window.adena) return;
+      try {
+        if (saved !== "adena" && net.id !== "local") throw new Error("dev wallet off local chain");
+        await connect(saved);
+      } catch {
+        disconnect();
+      }
+    };
+    void restore();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [net.id]);
 
@@ -95,7 +99,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     () => ({
       address,
       choice,
-      label: adapter.current?.label ?? null,
+      label: adapter?.label ?? null,
       connecting,
       connectOpen,
       setConnectOpen,
@@ -103,15 +107,15 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       connect,
       disconnect,
       call(msg) {
-        if (!adapter.current || !address) throw new Error("Connect a wallet first.");
-        return after(adapter.current.call(net, address, msg));
+        if (!adapter || !address) throw new Error("Connect a wallet first.");
+        return after(adapter.call(net, address, msg));
       },
       deploy(pkg) {
-        if (!adapter.current || !address) throw new Error("Connect a wallet first.");
-        return after(adapter.current.deploy(net, address, pkg));
+        if (!adapter || !address) throw new Error("Connect a wallet first.");
+        return after(adapter.deploy(net, address, pkg));
       },
     }),
-    [address, choice, connecting, connectOpen, connect, disconnect, net, after],
+    [address, choice, adapter, connecting, connectOpen, connect, disconnect, net, after],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
