@@ -29,7 +29,12 @@ function Col({ title, links }: { title: string; links: { label: string; href: st
                 {l.label}
               </Link>
             ) : (
-              <a href={l.href} target="_blank" rel="noreferrer" className="text-sm text-text/80 hover:text-ember-ink">
+              <a
+                href={l.href}
+                target="_blank"
+                rel="noreferrer"
+                className="text-sm text-text/80 hover:text-ember-ink"
+              >
                 {l.label}
               </a>
             )}

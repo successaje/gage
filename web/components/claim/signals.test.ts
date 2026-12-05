@@ -17,7 +17,8 @@ describe("sourceSignals", () => {
     expect(s[0]!.level).toBe("info");
   });
   it("flags state-changing functions, chain state, other realms and the panic opt-out", () => {
-    const body = clean + `\nimport "chain/runtime"\nimport "gno.land/r/demo/foo20"\nfunc Arm(cur realm) {}`;
+    const body =
+      clean + `\nimport "chain/runtime"\nimport "gno.land/r/demo/foo20"\nfunc Arm(cur realm) {}`;
     const s = sourceSignals([{ name: "c.gno", body }], reg, true);
     expect(s.map((x) => x.level)).toEqual(["warn", "warn", "warn", "warn"]);
     expect(s[2]!.text).toContain("Arm");

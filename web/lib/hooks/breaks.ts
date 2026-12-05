@@ -43,7 +43,8 @@ export function usePendingBreaks() {
         if (receipt.status === "revealed-broke") return { receipt, phase: "broke" };
         if (receipt.status === "revealed-held") return { receipt, phase: "held" };
         const chain = q.data?.items.find((c) => c.hash === receipt.hash);
-        if (chain) return { receipt, chain, phase: height >= chain.revealFrom ? "ready" : "waiting" };
+        if (chain)
+          return { receipt, chain, phase: height >= chain.revealFrom ? "ready" : "waiting" };
         if (!q.data) return { receipt, phase: "unconfirmed" };
         // Not among the live commits: either never landed, or its window closed.
         return { receipt, phase: receipt.commitHeight > 0 ? "closed" : "unconfirmed" };
@@ -54,7 +55,9 @@ export function usePendingBreaks() {
   return {
     items,
     height: q.data?.height ?? 0,
-    live: items.filter((i) => i.phase === "waiting" || i.phase === "ready" || i.phase === "unconfirmed"),
+    live: items.filter(
+      (i) => i.phase === "waiting" || i.phase === "ready" || i.phase === "unconfirmed",
+    ),
     ready: items.filter((i) => i.phase === "ready").length,
   };
 }
@@ -103,7 +106,10 @@ export function useBreakActions() {
     async (r: Receipt): Promise<{ broke: boolean; payout: number }> => {
       await call({ func: "Reveal", args: [String(r.claimId), r.input, r.salt] });
       const claim = await registry.claim(net, r.claimId);
-      const broke = claim.state === "broken" && claim.brokenBy === r.challenger && claim.brokenInput === r.input;
+      const broke =
+        claim.state === "broken" &&
+        claim.brokenBy === r.challenger &&
+        claim.brokenInput === r.input;
       receipts.update(r.hash, { status: broke ? "revealed-broke" : "revealed-held" });
       return { broke, payout: broke ? claim.payout : 0 };
     },

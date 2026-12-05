@@ -79,7 +79,9 @@ export function ConnectDialog() {
               <User size={20} className="text-ember-ink" aria-hidden="true" />
               <span>
                 <span className="block text-sm font-medium">Local dev key #2</span>
-                <span className="block text-xs text-muted">A second account, to play the challenger</span>
+                <span className="block text-xs text-muted">
+                  A second account, to play the challenger
+                </span>
               </span>
             </button>
           </>
@@ -115,7 +117,7 @@ export function AccountButton() {
         className="inline-flex h-8 items-center gap-2 rounded-md border border-border-strong bg-surface-2 pl-1.5 pr-2.5 hover:border-muted pointer-coarse:h-11"
       >
         <Avatar address={address} size={20} />
-        <span className="tnum text-sm">{shortAddress(address, 5, 4)}</span>
+        <span className="tnum whitespace-nowrap text-sm">{shortAddress(address, 5, 4)}</span>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content
@@ -128,11 +130,15 @@ export function AccountButton() {
             <dl className="mt-2 grid grid-cols-2 gap-2">
               <div>
                 <dt className="text-xs text-muted">Balance</dt>
-                <dd className="text-sm">{bal.data !== undefined ? <Amount ugnot={bal.data} /> : "…"}</dd>
+                <dd className="text-sm">
+                  {bal.data !== undefined ? <Amount ugnot={bal.data} /> : "…"}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted">Standing</dt>
-                <dd className="tnum text-sm">{profile.data ? formatInt(profile.data.standing) : "…"}</dd>
+                <dd className="tnum text-sm">
+                  {profile.data ? formatInt(profile.data.standing) : "…"}
+                </dd>
               </div>
             </dl>
           </div>

@@ -28,7 +28,13 @@ interface Item {
 }
 
 /** ⌘K: jump to a claim, an address or a page. */
-export function CommandMenu({ open, onOpenChange: change }: { open: boolean; onOpenChange(o: boolean): void }) {
+export function CommandMenu({
+  open,
+  onOpenChange: change,
+}: {
+  open: boolean;
+  onOpenChange(o: boolean): void;
+}) {
   const router = useRouter();
   const claims = useClaims("");
   const [q, setQ] = useState("");
@@ -121,7 +127,12 @@ export function CommandMenu({ open, onOpenChange: change }: { open: boolean; onO
               className="h-12 w-full bg-transparent text-sm outline-none placeholder:text-muted"
             />
           </div>
-          <ul ref={listRef} id="command-list" role="listbox" className="max-h-80 overflow-y-auto p-1.5">
+          <ul
+            ref={listRef}
+            id="command-list"
+            role="listbox"
+            className="max-h-80 overflow-y-auto p-1.5"
+          >
             {items.length === 0 && (
               <li className="px-3 py-6 text-center text-sm text-muted">
                 Nothing matches. Try a claim title, a claim number or a g1… address.

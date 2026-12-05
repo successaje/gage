@@ -8,7 +8,15 @@ import { ClaimHero, CountUp, type HeroEffect } from "@/components/claim/hero";
 import { BackPanel, BadgeSnippet, BreakPanel, LifecyclePanel } from "@/components/claim/panels";
 import { Signals, sourceSignals } from "@/components/claim/signals";
 import {
-  AddressChip, Amount, Badge, EmptyState, Skeleton, StatePill, Table, Timeline, TimelineItem,
+  AddressChip,
+  Amount,
+  Badge,
+  EmptyState,
+  Skeleton,
+  StatePill,
+  Table,
+  Timeline,
+  TimelineItem,
 } from "@/components/ui/basics";
 import { BlockCountdown } from "@/components/ui/block-countdown";
 import { CodeViewer } from "@/components/ui/code-viewer";
@@ -23,10 +31,10 @@ import { useWallet } from "@/lib/hooks/wallet";
 
 type Tab = "property" | "source" | "target" | "attempts" | "backers";
 
-export function ClaimView({ id }: { id: number }) {
+export function ClaimView({ id, initial }: { id: number; initial: Claim | null }) {
   const net = useNetwork();
   const { address } = useWallet();
-  const q = useClaim(id);
+  const q = useClaim(id, initial);
   const [tab, setTab] = useState<Tab>("property");
   const [effect, setEffect] = useState<HeroEffect>(null);
   const [won, setWon] = useState<number | null>(null);
@@ -52,11 +60,19 @@ export function ClaimView({ id }: { id: number }) {
 
   return (
     <>
-      <Link href="/claims" className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-text">
+      <Link
+        href="/claims"
+        className="mb-5 inline-flex items-center gap-1.5 text-sm text-muted hover:text-text"
+      >
         <ArrowLeft size={14} aria-hidden="true" /> All claims
       </Link>
 
-      <ClaimHero effect={effect} onEffectEnd={() => setEffect(null)} staked={live} broken={c.state === "broken"}>
+      <ClaimHero
+        effect={effect}
+        onEffectEnd={() => setEffect(null)}
+        staked={live}
+        broken={c.state === "broken"}
+      >
         <div className="flex flex-wrap items-center gap-2">
           <StatePill state={c.state} />
           {isExample(c.title) && <Badge>Example</Badge>}
@@ -67,11 +83,21 @@ export function ClaimView({ id }: { id: number }) {
         <div className="mt-7 grid gap-x-12 gap-y-6 sm:grid-cols-[auto_1fr]">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
-              {c.state === "broken" ? "Paid to the breaker" : c.state === "held" ? "Returned to backers" : "At stake"}
+              {c.state === "broken"
+                ? "Paid to the breaker"
+                : c.state === "held"
+                  ? "Returned to backers"
+                  : "At stake"}
             </p>
             <p className="mt-1 text-4xl font-medium sm:text-5xl">
               <CountUp
-                ugnot={c.state === "broken" ? c.payout : c.state === "held" ? c.backerList.reduce((s, b) => s + b.amount, 0) : c.pot}
+                ugnot={
+                  c.state === "broken"
+                    ? c.payout
+                    : c.state === "held"
+                      ? c.backerList.reduce((s, b) => s + b.amount, 0)
+                      : c.pot
+                }
                 play={effect === "seal" || effect === "break"}
               />
               <span className="ml-2 text-lg text-muted">GNOT</span>
@@ -83,9 +109,16 @@ export function ClaimView({ id }: { id: number }) {
                 <dt className="text-xs uppercase tracking-wide text-muted">Expires</dt>
                 <dd className="mt-1.5">
                   {c.height < c.expiry ? (
-                    <BlockCountdown from={c.openedHeight} to={c.expiry} height={c.height} tone={c.state === "expiring" ? "expiring" : "ember"} />
+                    <BlockCountdown
+                      from={c.openedHeight}
+                      to={c.expiry}
+                      height={c.height}
+                      tone={c.state === "expiring" ? "expiring" : "ember"}
+                    />
                   ) : (
-                    <span className="text-expiring-ink">Expired at block {formatInt(c.expiry)}</span>
+                    <span className="text-expiring-ink">
+                      Expired at block {formatInt(c.expiry)}
+                    </span>
                   )}
                 </dd>
               </div>
@@ -129,8 +162,8 @@ export function ClaimView({ id }: { id: number }) {
 
         {won !== null && (
           <p role="status" className="mt-6 rounded-md border border-held-ink/40 px-4 py-3 text-sm">
-            You broke this claim. <strong className="tnum">{formatGnot(won)} GNOT</strong> was sent to{" "}
-            {address ? shortAddress(address) : "your account"} in the reveal transaction.
+            You broke this claim. <strong className="tnum">{formatGnot(won)} GNOT</strong> was sent
+            to {address ? shortAddress(address) : "your account"} in the reveal transaction.
           </p>
         )}
       </ClaimHero>
@@ -168,7 +201,11 @@ export function ClaimView({ id }: { id: number }) {
         </div>
 
         <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
-          <LifecyclePanel claim={c} onStaked={() => setEffect("seal")} onHeld={() => setEffect("held")} />
+          <LifecyclePanel
+            claim={c}
+            onStaked={() => setEffect("seal")}
+            onHeld={() => setEffect("held")}
+          />
           {c.state !== "pending" && (
             <BreakPanel
               claim={c}
@@ -180,13 +217,21 @@ export function ClaimView({ id }: { id: number }) {
           )}
           <BackPanel claim={c} onStaked={() => setEffect("seal")} />
           {c.state !== "pending" && (
-            <section aria-labelledby="badge-h" className="rounded-lg border border-border bg-surface-1 p-5">
+            <section
+              aria-labelledby="badge-h"
+              className="rounded-lg border border-border bg-surface-1 p-5"
+            >
               <h2 id="badge-h" className="text-base font-semibold">
                 Badge
               </h2>
-              <p className="mb-4 mt-1 text-sm text-muted">Show this claim in the package&apos;s README.</p>
+              <p className="mb-4 mt-1 text-sm text-muted">
+                Show this claim in the package&apos;s README.
+              </p>
               <BadgeSnippet id={c.id} compact />
-              <Link href={`/badge/${c.id}`} className="mt-3 inline-block text-sm text-ember-ink hover:underline">
+              <Link
+                href={`/badge/${c.id}`}
+                className="mt-3 inline-block text-sm text-ember-ink hover:underline"
+              >
                 More formats
               </Link>
             </section>
@@ -205,9 +250,13 @@ function PropertyTab({ claim: c, onReadSource }: { claim: Claim; onReadSource():
         <p className="mt-2 max-w-prose text-lg">{c.property}</p>
       </div>
       <div>
-        <h2 className="text-sm font-medium uppercase tracking-wide text-muted">What would break this?</h2>
+        <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
+          What would break this?
+        </h2>
         <p className="mt-2 max-w-prose">{c.whatBreaks}</p>
-        <p className="mt-1 text-xs text-muted">Written by the author. It is a hint, not the rule.</p>
+        <p className="mt-1 text-xs text-muted">
+          Written by the author. It is a hint, not the rule.
+        </p>
       </div>
       {c.inputFormat && (
         <div>
@@ -217,9 +266,14 @@ function PropertyTab({ claim: c, onReadSource }: { claim: Claim; onReadSource():
       )}
       {c.state === "broken" && (
         <div className="rounded-lg border border-broken-ink/40 p-5">
-          <h2 className="font-semibold text-broken-ink">Broken at block {formatInt(c.brokenHeight)}</h2>
+          <h2 className="font-semibold text-broken-ink">
+            Broken at block {formatInt(c.brokenHeight)}
+          </h2>
           <p className="mt-2 text-sm text-muted">The input that broke it:</p>
-          <pre className="tnum mt-2 overflow-x-auto rounded-md border border-border bg-bg p-3 text-sm" tabIndex={0}>
+          <pre
+            className="tnum mt-2 overflow-x-auto rounded-md border border-border bg-bg p-3 text-sm"
+            tabIndex={0}
+          >
             {c.brokenInput === "" ? "(empty input)" : c.brokenInput}
           </pre>
           <p className="mt-3 text-sm">
@@ -231,7 +285,11 @@ function PropertyTab({ claim: c, onReadSource }: { claim: Claim; onReadSource():
       <p className="max-w-prose rounded-md border border-border bg-surface-1 p-4 text-sm text-muted">
         These words describe the claim. The claim itself is its source code: that is what the chain
         runs, and it is the only thing that decides who gets paid.{" "}
-        <button type="button" onClick={onReadSource} className="font-medium text-ember-ink hover:underline">
+        <button
+          type="button"
+          onClick={onReadSource}
+          className="font-medium text-ember-ink hover:underline"
+        >
           Read the source
         </button>
       </p>
@@ -254,8 +312,8 @@ function SourceTab({ claim: c }: { claim: Claim }) {
         <p className="flex items-center gap-2 text-sm">
           <ShieldCheck size={16} className="shrink-0 text-held-ink" aria-hidden="true" />
           <span>
-            Fetched from the chain just now: <span className="tnum">{c.path}</span>. This is the code
-            the registry runs.
+            Fetched from the chain just now: <span className="tnum">{c.path}</span>. This is the
+            code the registry runs.
           </span>
         </p>
         <a
@@ -268,7 +326,9 @@ function SourceTab({ claim: c }: { claim: Claim }) {
         </a>
       </div>
       <div>
-        <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted">Things to notice</h2>
+        <h2 className="mb-2 text-sm font-medium uppercase tracking-wide text-muted">
+          Things to notice
+        </h2>
         <Signals signals={signals} />
       </div>
       {src.data.map((f) => (
@@ -285,8 +345,8 @@ function TargetTab({ claim: c }: { claim: Claim }) {
     return (
       <EmptyState title="The target's source is not on this chain">
         The author says this claim tests <span className="tnum">{c.target}</span>, but no package
-        with that path could be read from {net.name}. Check the imports in the claim&apos;s source to
-        see what it really tests.
+        with that path could be read from {net.name}. Check the imports in the claim&apos;s source
+        to see what it really tests.
       </EmptyState>
     );
   }
@@ -345,7 +405,15 @@ function AttemptsTab({ claim: c }: { claim: Claim }) {
           {act.data.map((a) => (
             <TimelineItem
               key={a.seq}
-              tone={a.kind === "break" ? "broken" : a.kind === "held" ? "held" : a.kind === "stake" || a.kind === "topup" ? "ember" : "muted"}
+              tone={
+                a.kind === "break"
+                  ? "broken"
+                  : a.kind === "held"
+                    ? "held"
+                    : a.kind === "stake" || a.kind === "topup"
+                      ? "ember"
+                      : "muted"
+              }
               title={
                 <span className="inline-flex flex-wrap items-center gap-x-1.5">
                   <AddressChip address={a.actor} copy={false} /> {activityText[a.kind]}
@@ -365,7 +433,8 @@ function AttemptsTab({ claim: c }: { claim: Claim }) {
 
 function BackersTab({ claim: c }: { claim: Claim }) {
   const total = c.backerList.reduce((s, b) => s + b.amount, 0);
-  if (c.backerList.length === 0) return <EmptyState title="No backers yet">Nobody has staked behind this claim.</EmptyState>;
+  if (c.backerList.length === 0)
+    return <EmptyState title="No backers yet">Nobody has staked behind this claim.</EmptyState>;
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
@@ -375,7 +444,15 @@ function BackersTab({ claim: c }: { claim: Claim }) {
             ? "These stakes were returned in full."
             : "If the claim holds, each backer gets back exactly this amount. If it breaks, all of it goes to the breaker."}
       </p>
-      <Table caption="Backers" head={[{ label: "Backer" }, { label: "Role" }, { label: "Staked", align: "right" }, { label: "Share", align: "right" }]}>
+      <Table
+        caption="Backers"
+        head={[
+          { label: "Backer" },
+          { label: "Role" },
+          { label: "Staked", align: "right" },
+          { label: "Share", align: "right" },
+        ]}
+      >
         {c.backerList.map((b) => (
           <tr key={b.address}>
             <td>
@@ -385,7 +462,9 @@ function BackersTab({ claim: c }: { claim: Claim }) {
             <td className="text-right">
               <Amount ugnot={b.amount} />
             </td>
-            <td className="tnum text-right text-muted">{total ? ((b.amount / total) * 100).toFixed(1) : "0"}%</td>
+            <td className="tnum text-right text-muted">
+              {total ? ((b.amount / total) * 100).toFixed(1) : "0"}%
+            </td>
           </tr>
         ))}
       </Table>

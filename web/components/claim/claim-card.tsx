@@ -45,9 +45,7 @@ export function ClaimCard({ claim: c, className }: { claim: ClaimSummary; classN
       </p>
       <div className="mt-5 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs text-muted">
-            {c.state === "held" ? "Standing earned" : amt.label}
-          </p>
+          <p className="text-xs text-muted">{c.state === "held" ? "Standing earned" : amt.label}</p>
           <p className="mt-0.5 text-2xl font-medium">
             {c.state === "held" ? (
               <span className="tnum">{formatInt(c.standing)}</span>
@@ -63,7 +61,9 @@ export function ClaimCard({ claim: c, className }: { claim: ClaimSummary; classN
             </p>
           )}
           {c.state === "broken" && <p className="tnum">block {formatInt(c.brokenHeight)}</p>}
-          {c.state === "held" && <p className="tnum">held {formatInt(c.expiry - c.openedHeight)} blocks</p>}
+          {c.state === "held" && (
+            <p className="tnum">held {formatInt(c.expiry - c.openedHeight)} blocks</p>
+          )}
           <p className="mt-0.5 tnum">
             {c.commits} {c.commits === 1 ? "attempt" : "attempts"}
           </p>
@@ -109,7 +109,11 @@ export function ClaimRow({ claim: c }: { claim: ClaimSummary }) {
         <Amount ugnot={amt.ugnot} />
       </td>
       <td className="text-right text-muted">
-        {c.state === "open" || c.state === "expiring" ? <BlockSpan blocks={c.expiry - c.height} /> : "–"}
+        {c.state === "open" || c.state === "expiring" ? (
+          <BlockSpan blocks={c.expiry - c.height} />
+        ) : (
+          "–"
+        )}
       </td>
       <td className="tnum text-right text-muted">{c.commits}</td>
       <td>

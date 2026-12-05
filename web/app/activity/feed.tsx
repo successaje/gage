@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AddressChip, Amount, EmptyState, Skeleton, Timeline, TimelineItem } from "@/components/ui/basics";
+import {
+  AddressChip,
+  Amount,
+  EmptyState,
+  Skeleton,
+  Timeline,
+  TimelineItem,
+} from "@/components/ui/basics";
 import { Button } from "@/components/ui/button";
 import { ChainError, PageHeader } from "@/components/ui/states";
 import { cn } from "@/lib/cn";
@@ -36,11 +43,15 @@ export function ActivityFeed() {
   const q = useActivity(limit);
   const kinds = FILTERS.find((f) => f.id === filter)!.kinds as readonly string[] | null;
   // "register" is left out of the feed: an unstaked claim is not news.
-  const items = (q.data?.items ?? []).filter((a) => a.kind !== "register" && (!kinds || kinds.includes(a.kind)));
+  const items = (q.data?.items ?? []).filter(
+    (a) => a.kind !== "register" && (!kinds || kinds.includes(a.kind)),
+  );
 
   return (
     <>
-      <PageHeader title="Activity">What has happened in the registry, newest first, read from its own log on chain.</PageHeader>
+      <PageHeader title="Activity">
+        What has happened in the registry, newest first, read from its own log on chain.
+      </PageHeader>
       <div role="group" aria-label="Filter activity" className="mb-8 flex flex-wrap gap-1.5">
         {FILTERS.map((f) => (
           <button
@@ -50,7 +61,9 @@ export function ActivityFeed() {
             onClick={() => setFilter(f.id)}
             className={cn(
               "h-9 rounded-full border px-3.5 text-sm transition-colors pointer-coarse:h-11",
-              filter === f.id ? "border-ember bg-ember text-on-accent" : "border-border-strong text-muted hover:text-text",
+              filter === f.id
+                ? "border-ember bg-ember text-on-accent"
+                : "border-border-strong text-muted hover:text-text",
             )}
           >
             {f.label}
@@ -66,7 +79,9 @@ export function ActivityFeed() {
           ))}
         </div>
       ) : items.length === 0 ? (
-        <EmptyState title={q.data.total === 0 ? "Nothing has happened yet" : "No activity of this kind yet"}>
+        <EmptyState
+          title={q.data.total === 0 ? "Nothing has happened yet" : "No activity of this kind yet"}
+        >
           Stakes, commits, reveals, breaks and settlements appear here as they land on chain.
         </EmptyState>
       ) : (
@@ -75,7 +90,15 @@ export function ActivityFeed() {
             {items.map((a) => (
               <TimelineItem
                 key={a.seq}
-                tone={a.kind === "break" ? "broken" : a.kind === "held" ? "held" : a.kind === "stake" || a.kind === "topup" ? "ember" : "muted"}
+                tone={
+                  a.kind === "break"
+                    ? "broken"
+                    : a.kind === "held"
+                      ? "held"
+                      : a.kind === "stake" || a.kind === "topup"
+                        ? "ember"
+                        : "muted"
+                }
                 title={
                   <span className="inline-flex flex-wrap items-center gap-x-1.5 gap-y-1">
                     <AddressChip address={a.actor} copy={false} />
@@ -85,7 +108,9 @@ export function ActivityFeed() {
                     </Link>
                     {a.amount > 0 && (
                       <>
-                        <span className="text-muted">{a.kind === "break" ? "for" : a.kind === "held" ? "returning" : "with"}</span>
+                        <span className="text-muted">
+                          {a.kind === "break" ? "for" : a.kind === "held" ? "returning" : "with"}
+                        </span>
                         <Amount ugnot={a.amount} />
                       </>
                     )}
@@ -96,7 +121,13 @@ export function ActivityFeed() {
             ))}
           </Timeline>
           {q.data.total > limit && (
-            <Button variant="secondary" className="mt-8" loading={q.isFetching} onClick={() => setLimit((l) => Math.min(100, l + 50))} disabled={limit >= 100}>
+            <Button
+              variant="secondary"
+              className="mt-8"
+              loading={q.isFetching}
+              onClick={() => setLimit((l) => Math.min(100, l + 50))}
+              disabled={limit >= 100}
+            >
               {limit >= 100 ? "Showing the latest 100 events" : "Show more"}
             </Button>
           )}

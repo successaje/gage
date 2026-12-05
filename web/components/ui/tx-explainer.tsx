@@ -79,7 +79,10 @@ export function TxExplainer({
         ))}
       </dl>
       {error && (
-        <p role="alert" className="mt-4 rounded-md border border-broken-ink/40 px-3 py-2 text-sm text-broken-ink">
+        <p
+          role="alert"
+          className="mt-4 rounded-md border border-broken-ink/40 px-3 py-2 text-sm text-broken-ink"
+        >
           {error}
         </p>
       )}

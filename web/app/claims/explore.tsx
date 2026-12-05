@@ -97,7 +97,10 @@ export function Explore() {
   }, [claims.data, q, state, sort]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const shown = filtered.slice((Math.min(page, pages) - 1) * PER_PAGE, Math.min(page, pages) * PER_PAGE);
+  const shown = filtered.slice(
+    (Math.min(page, pages) - 1) * PER_PAGE,
+    Math.min(page, pages) * PER_PAGE,
+  );
 
   return (
     <>
@@ -109,7 +112,8 @@ export function Explore() {
           </Link>
         }
       >
-        Every claim with GNOT behind it, now or in the past. Open claims can be broken for their pot.
+        Every claim with GNOT behind it, now or in the past. Open claims can be broken for their
+        pot.
       </PageHeader>
 
       <div className="flex flex-wrap items-center gap-3">
@@ -128,12 +132,18 @@ export function Explore() {
               )}
             >
               {s.label}
-              <span className="tnum text-xs opacity-80">{claims.data ? (counts[s.value] ?? 0) : ""}</span>
+              <span className="tnum text-xs opacity-80">
+                {claims.data ? (counts[s.value] ?? 0) : ""}
+              </span>
             </button>
           ))}
         </div>
         <div className="relative ml-auto w-full sm:w-64">
-          <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
+          <Search
+            size={15}
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            aria-hidden="true"
+          />
           <Input
             type="search"
             aria-label="Search by title, target package or author"
@@ -143,8 +153,18 @@ export function Explore() {
             className="pl-9"
           />
         </div>
-        <Select label="Sort claims" value={sort} onChange={(v) => set({ sort: v === "newest" ? null : v })} options={[...SORTS]} className="w-full sm:w-48" />
-        <div role="group" aria-label="View" className="hidden rounded-md border border-border-strong p-0.5 sm:flex">
+        <Select
+          label="Sort claims"
+          value={sort}
+          onChange={(v) => set({ sort: v === "newest" ? null : v })}
+          options={[...SORTS]}
+          className="w-full sm:w-48"
+        />
+        <div
+          role="group"
+          aria-label="View"
+          className="hidden rounded-md border border-border-strong p-0.5 sm:flex"
+        >
           {(
             [
               ["grid", LayoutGrid, "Card view"],
@@ -224,7 +244,11 @@ export function Explore() {
             ))}
           </Table>
         )}
-        <Pagination page={Math.min(page, pages)} pages={pages} onChange={(p) => set({ page: String(p) })} />
+        <Pagination
+          page={Math.min(page, pages)}
+          pages={pages}
+          onChange={(p) => set({ page: String(p) })}
+        />
       </div>
     </>
   );

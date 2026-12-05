@@ -11,7 +11,7 @@ judge decides, and nobody can appeal.
 
 ## The loop
 
-1. **Throw down.** An author writes a *claim*: a small Gno function that
+1. **Throw down.** An author writes a _claim_: a small Gno function that
    checks one property of their code. They deploy it and lock GNOT behind it
    until a block height they choose.
 2. **Try it.** Anyone reads the claim's source on chain and runs it on inputs
@@ -51,13 +51,13 @@ runs. The first thing every Gage page shows about a claim is its source.
 
 ## States
 
-| State | Meaning |
-|---|---|
-| Pending | Registered, but the author has not staked yet. It cannot be attacked for money. |
-| Open | Staked. Anyone can commit and reveal against it. |
-| Expiring | Open, and within 600 blocks of its expiry. |
-| Broken | Someone revealed an input that fails the claim and was paid the pot. Final. |
-| Held | The expiry passed unbroken and the stakes were returned. Final. |
+| State    | Meaning                                                                         |
+| -------- | ------------------------------------------------------------------------------- |
+| Pending  | Registered, but the author has not staked yet. It cannot be attacked for money. |
+| Open     | Staked. Anyone can commit and reveal against it.                                |
+| Expiring | Open, and within 600 blocks of its expiry.                                      |
+| Broken   | Someone revealed an input that fails the claim and was paid the pot. Final.     |
+| Held     | The expiry passed unbroken and the stakes were returned. Final.                 |
 
 ## What the money does
 
@@ -69,9 +69,9 @@ runs. The first thing every Gage page shows about a claim is its source.
 - The registry never takes a cut.
 
 <Callout type="note">
-Every transaction on Gno also pays a gas fee, and a storage deposit for the
-bytes it adds to the chain. Gage does not receive either. See
-[Breaking claims](/docs/breaking-claims) for typical amounts.
+  Every transaction on Gno also pays a gas fee, and a storage deposit for the bytes it adds to the
+  chain. Gage does not receive either. See [Breaking claims](/docs/breaking-claims) for typical
+  amounts.
 </Callout>
 
 ## Where to go next

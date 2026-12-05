@@ -31,7 +31,11 @@ export interface Template {
   check(pkg: string, target: string, gagePkg: string): string;
 }
 
-const alias = (target: string) => target.split("/").pop()!.replace(/[^a-zA-Z0-9_]/g, "_") || "target";
+const alias = (target: string) =>
+  target
+    .split("/")
+    .pop()!
+    .replace(/[^a-zA-Z0-9_]/g, "_") || "target";
 
 export const TEMPLATES: Template[] = [
   {
@@ -90,8 +94,7 @@ func check(input string) error {
     name: "Round trip",
     blurb: "Decoding what you encoded gives back what you started with.",
     title: "Parse(Format(x)) == x",
-    property:
-      "For every value x, formatting x and parsing the result gives back exactly x.",
+    property: "For every value x, formatting x and parsing the result gives back exactly x.",
     whatBreaks:
       "A value that does not survive the round trip: Parse fails on Format's own output, or returns something different.",
     inputFormat: "Any text. It is used as the value x.",
@@ -278,17 +281,21 @@ export function validateDraft(d: ClaimDraft): Partial<Record<keyof ClaimDraft, s
   const bytes = (s: string) => new TextEncoder().encode(s).length;
   if (!/^[a-z][a-z0-9_]{2,31}$/.test(d.name))
     e.name = "Use 3 to 32 lowercase letters, digits or underscores, starting with a letter.";
-  if (!/^[a-z0-9_]{1,64}$/.test(d.namespace)) e.namespace = "Use your address, or a namespace you own.";
+  if (!/^[a-z0-9_]{1,64}$/.test(d.namespace))
+    e.namespace = "Use your address, or a namespace you own.";
   if (!/^[a-z0-9.]+\/[pr]\/[a-z0-9_/]+$/.test(d.target))
     e.target = "Enter a package path such as gno.land/p/nt/avl/v0.";
   if (!d.title.trim()) e.title = "Give the claim a short title.";
   else if (bytes(d.title) > LIMITS.title) e.title = `Keep the title under ${LIMITS.title} bytes.`;
   if (!d.property.trim()) e.property = "State the property in plain English.";
-  else if (bytes(d.property) > LIMITS.property) e.property = `Keep this under ${LIMITS.property} bytes.`;
+  else if (bytes(d.property) > LIMITS.property)
+    e.property = `Keep this under ${LIMITS.property} bytes.`;
   if (!d.whatBreaks.trim())
     e.whatBreaks = "Say what a counterexample would look like. Breakers read this first.";
-  else if (bytes(d.whatBreaks) > LIMITS.whatBreaks) e.whatBreaks = `Keep this under ${LIMITS.whatBreaks} bytes.`;
-  if (bytes(d.inputFormat) > LIMITS.inputFormat) e.inputFormat = `Keep this under ${LIMITS.inputFormat} bytes.`;
+  else if (bytes(d.whatBreaks) > LIMITS.whatBreaks)
+    e.whatBreaks = `Keep this under ${LIMITS.whatBreaks} bytes.`;
+  if (bytes(d.inputFormat) > LIMITS.inputFormat)
+    e.inputFormat = `Keep this under ${LIMITS.inputFormat} bytes.`;
   if (!new RegExp(`^\\s*(//[^\\n]*\\n\\s*)*package\\s+${d.name}\\b`).test(d.check))
     e.check = `check.gno must start with "package ${d.name}".`;
   else if (!/func\s+check\s*\(\s*\w+\s+string\s*\)\s*(\(\s*\w*\s*error\s*\)|error)/.test(d.check))

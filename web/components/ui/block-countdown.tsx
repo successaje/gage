@@ -36,8 +36,21 @@ export function BlockCountdown({
   const stroke = { ember: "var(--ember)", expiring: "var(--expiring)", held: "var(--held)" }[tone];
   return (
     <div className={cn("inline-flex items-center gap-3", className)}>
-      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" className="-rotate-90">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--border-strong)" strokeWidth="2.5" />
+      <svg
+        width={size}
+        height={size}
+        viewBox={`0 0 ${size} ${size}`}
+        aria-hidden="true"
+        className="-rotate-90"
+      >
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke="var(--border-strong)"
+          strokeWidth="2.5"
+        />
         <circle
           cx={size / 2}
           cy={size / 2}

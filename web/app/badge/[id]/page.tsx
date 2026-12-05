@@ -15,7 +15,10 @@ export default async function Page({ params }: Props) {
   if (!Number.isInteger(n) || n <= 0) {
     return (
       <p className="text-muted">
-        That is not a claim number. <Link href="/claims" className="text-ember-ink hover:underline">Browse claims</Link>
+        That is not a claim number.{" "}
+        <Link href="/claims" className="text-ember-ink hover:underline">
+          Browse claims
+        </Link>
       </p>
     );
   }

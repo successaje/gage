@@ -23,8 +23,19 @@ export function NotFoundSearch() {
         else router.push(`/claims?q=${encodeURIComponent(t)}`);
       }}
     >
-      <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted" aria-hidden="true" />
-      <Input type="search" aria-label="Search claims" placeholder="Claim number, title or g1… address" value={q} onChange={(e) => setQ(e.target.value)} className="pl-9" />
+      <Search
+        size={15}
+        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+        aria-hidden="true"
+      />
+      <Input
+        type="search"
+        aria-label="Search claims"
+        placeholder="Claim number, title or g1… address"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        className="pl-9"
+      />
     </form>
   );
 }

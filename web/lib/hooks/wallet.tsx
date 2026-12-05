@@ -3,7 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-  adenaWallet, devWallet, type CallMsg, type DeployMsg, type TxResult, type WalletAdapter,
+  adenaWallet,
+  devWallet,
+  type CallMsg,
+  type DeployMsg,
+  type TxResult,
+  type WalletAdapter,
 } from "@/lib/gno/wallet";
 import { useNetwork } from "./settings";
 

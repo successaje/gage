@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  formatBlocks, formatDuration, formatGnot, formatUgnot, isAddress, parseGnot, shortAddress, timeAgo,
+  formatBlocks,
+  formatDuration,
+  formatGnot,
+  formatUgnot,
+  isAddress,
+  parseGnot,
+  shortAddress,
+  timeAgo,
 } from "./index";
 
 describe("formatGnot", () => {

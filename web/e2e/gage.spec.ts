@@ -19,12 +19,25 @@ async function connect(page: Page, who: "author" | "challenger") {
   await page.getByRole("button", { name: "Connect", exact: true }).click();
   await page
     .getByRole("dialog")
-    .getByRole("button", { name: who === "author" ? /Author of the example claims/ : /play the challenger/ })
+    .getByRole("button", {
+      name: who === "author" ? /Author of the example claims/ : /play the challenger/,
+    })
     .click();
   await expect(page.getByRole("button", { name: /^Account g1/ })).toBeVisible();
 }
 
-async function throwDown(page: Page, opts: { target: string; name: string; title: string; stake: string; blocks: string; probe: string; probeBreaks: boolean }) {
+async function throwDown(
+  page: Page,
+  opts: {
+    target: string;
+    name: string;
+    title: string;
+    stake: string;
+    blocks: string;
+    probe: string;
+    probeBreaks: boolean;
+  },
+) {
   await page.goto("/new");
   await expect(page.getByRole("heading", { name: "What kind of claim?" })).toBeVisible();
   await page.getByRole("radio", { name: /Sorted permutation/ }).click();
@@ -48,10 +61,16 @@ async function throwDown(page: Page, opts: { target: string; name: string; title
   await deploy.getByRole("button", { name: "Deploy", exact: true }).click();
 
   // Test the deployed, unstaked claim with a free query.
-  await expect(page.getByRole("heading", { name: "Test it before you stake" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: "Test it before you stake" })).toBeVisible({
+    timeout: 60_000,
+  });
   await page.getByLabel("Input").fill(opts.probe);
   await page.getByRole("button", { name: "Try it" }).click();
-  await expect(page.getByText(opts.probeBreaks ? /This input breaks the claim/ : /The claim holds for this input/)).toBeVisible();
+  await expect(
+    page.getByText(
+      opts.probeBreaks ? /This input breaks the claim/ : /The claim holds for this input/,
+    ),
+  ).toBeVisible();
   await page.getByRole("button", { name: "Continue" }).click();
 
   // Signature 2 of 2: stake.
@@ -62,7 +81,9 @@ async function throwDown(page: Page, opts: { target: string; name: string; title
   await expect(stake.getByText(/There is no early withdrawal/)).toBeVisible();
   await stake.getByRole("button", { name: `Stake ${opts.stake} GNOT` }).click();
 
-  await expect(page.getByRole("heading", { name: "Your gage is down" })).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByRole("heading", { name: "Your gage is down" })).toBeVisible({
+    timeout: 60_000,
+  });
   await page.getByRole("link", { name: "Open the claim" }).click();
   await expect(page).toHaveURL(/\/claims\/\d+$/);
   await expect(page.getByRole("heading", { level: 1, name: opts.title })).toBeVisible();
@@ -75,7 +96,10 @@ test("browse without a wallet", async ({ page }) => {
   // The live strip shows numbers read from the chain, not placeholders.
   await expect(page.getByText(/Read from Local \(gnodev\)/)).toBeVisible();
 
-  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }).click();
+  await page
+    .getByRole("navigation", { name: "Main" })
+    .getByRole("link", { name: "Explore" })
+    .click();
   await expect(page.getByRole("heading", { name: "Explore claims" })).toBeVisible();
   const first = page.locator('a[href^="/claims/"]').first();
   await expect(first).toBeVisible();
@@ -89,7 +113,9 @@ test("browse without a wallet", async ({ page }) => {
   // Trying an input is free and needs no wallet.
   await page.getByLabel("Input").fill("3,1,2");
   await page.getByRole("button", { name: "Try it" }).click();
-  await expect(page.getByText(/The claim holds for this input|This input breaks the claim/)).toBeVisible();
+  await expect(
+    page.getByText(/The claim holds for this input|This input breaks the claim/),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Connect", exact: true })).toBeVisible();
 });
 
@@ -162,3 +188,57 @@ test("a claim nobody breaks is Held after expiry", async ({ page }) => {
   await expect(page.getByText("Returned to backers")).toBeVisible();
   await expect(page.getByText("Standing earned").first()).toBeVisible();
 });
+
+// Every page, in both themes and at a phone width: it must render its main
+// heading, produce no console errors and never scroll sideways.
+const PAGES = [
+  "/",
+  "/claims",
+  "/claims?view=list",
+  "/claims/1",
+  "/new",
+  "/me/breaks",
+  "/hall",
+  "/hall?tab=pots",
+  "/activity",
+  "/docs",
+  "/docs/writing-claims",
+  "/docs/contracts",
+  "/badge/1",
+  "/settings",
+  "/styleguide",
+  "/no-such-page",
+  "/u/g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5",
+];
+
+for (const theme of ["dark", "light"] as const) {
+  for (const [label, viewport] of [
+    ["desktop", { width: 1280, height: 900 }],
+    ["mobile", { width: 375, height: 812 }],
+  ] as const) {
+    test(`every page renders cleanly (${theme}, ${label})`, async ({ page }) => {
+      await page.setViewportSize(viewport);
+      await page.addInitScript((t) => localStorage.setItem("gage.theme", t), theme);
+      const errors: string[] = [];
+      page.on("console", (m) => {
+        // The 404 page is expected to log one failed resource: itself.
+        if (m.type() === "error" && !/404 \(Not Found\)/.test(m.text()))
+          errors.push(`${page.url()}: ${m.text().slice(0, 300)}`);
+      });
+      page.on("pageerror", (e) => errors.push(`${page.url()}: ${e.message}`));
+
+      for (const path of PAGES) {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `${path} scrolls sideways by ${overflow}px`).toBeLessThanOrEqual(0);
+      }
+      // The footer's live block height proves the status query works.
+      await expect(page.getByRole("contentinfo").getByText(/block\s+[\d,]+/)).toBeVisible();
+      expect(errors).toEqual([]);
+    });
+  }
+}

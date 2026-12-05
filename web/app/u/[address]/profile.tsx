@@ -3,7 +3,16 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ClaimCard } from "@/components/claim/claim-card";
-import { Amount, Avatar, CopyButton, EmptyState, Skeleton, Stat, StatePill, Table } from "@/components/ui/basics";
+import {
+  Amount,
+  Avatar,
+  CopyButton,
+  EmptyState,
+  Skeleton,
+  Stat,
+  StatePill,
+  Table,
+} from "@/components/ui/basics";
 import { buttonClass } from "@/components/ui/button-class";
 import { ChainError } from "@/components/ui/states";
 import { TabPanel, Tabs } from "@/components/ui/tabs";
@@ -22,7 +31,14 @@ export function Profile({ address }: { address: string }) {
 
   if (!valid) {
     return (
-      <EmptyState title="That is not a Gno address" action={<Link href="/hall" className={buttonClass("secondary")}>See the Hall</Link>}>
+      <EmptyState
+        title="That is not a Gno address"
+        action={
+          <Link href="/hall" className={buttonClass("secondary")}>
+            See the Hall
+          </Link>
+        }
+      >
         Addresses start with g1 and are 40 characters long.
       </EmptyState>
     );
@@ -43,7 +59,9 @@ export function Profile({ address }: { address: string }) {
             {address}
             <CopyButton text={address} label="Copy address" />
           </h1>
-          <p className="text-sm text-muted">{me ? "This is you." : "Author, breaker and backer record on Gage."}</p>
+          <p className="text-sm text-muted">
+            {me ? "This is you." : "Author, breaker and backer record on Gage."}
+          </p>
         </div>
       </div>
 
@@ -59,9 +77,15 @@ export function Profile({ address }: { address: string }) {
             <Skeleton className="h-7 w-20" />
           )}
         </Stat>
-        <Stat label="Claims held">{p ? <span className="tnum">{p.held}</span> : <Skeleton className="h-7 w-10" />}</Stat>
-        <Stat label="Claims broken">{p ? <span className="tnum">{p.broken}</span> : <Skeleton className="h-7 w-10" />}</Stat>
-        <Stat label="Earned by breaking">{p ? <Amount ugnot={p.earned} /> : <Skeleton className="h-7 w-24" />}</Stat>
+        <Stat label="Claims held">
+          {p ? <span className="tnum">{p.held}</span> : <Skeleton className="h-7 w-10" />}
+        </Stat>
+        <Stat label="Claims broken">
+          {p ? <span className="tnum">{p.broken}</span> : <Skeleton className="h-7 w-10" />}
+        </Stat>
+        <Stat label="Earned by breaking">
+          {p ? <Amount ugnot={p.earned} /> : <Skeleton className="h-7 w-24" />}
+        </Stat>
       </dl>
 
       <Tabs<Tab>
@@ -79,7 +103,16 @@ export function Profile({ address }: { address: string }) {
           {!p ? (
             <Skeleton className="h-48 w-full" />
           ) : claims.length === 0 ? (
-            <EmptyState title={me ? "You have not thrown down a gage yet" : "No claims from this address"} action={me ? <Link href="/new" className={buttonClass("primary")}>Throw down a gage</Link> : undefined}>
+            <EmptyState
+              title={me ? "You have not thrown down a gage yet" : "No claims from this address"}
+              action={
+                me ? (
+                  <Link href="/new" className={buttonClass("primary")}>
+                    Throw down a gage
+                  </Link>
+                ) : undefined
+              }
+            >
               Claims an address stands behind are listed here with their outcome.
             </EmptyState>
           ) : (
@@ -94,9 +127,25 @@ export function Profile({ address }: { address: string }) {
           {!p ? (
             <Skeleton className="h-48 w-full" />
           ) : p.breaks.length === 0 ? (
-            <EmptyState title={me ? "You have not broken a claim yet" : "No breaks from this address"} action={me ? <Link href="/claims?state=open&sort=stake" className={buttonClass("primary")}>Find something to break</Link> : undefined} />
+            <EmptyState
+              title={me ? "You have not broken a claim yet" : "No breaks from this address"}
+              action={
+                me ? (
+                  <Link href="/claims?state=open&sort=stake" className={buttonClass("primary")}>
+                    Find something to break
+                  </Link>
+                ) : undefined
+              }
+            />
           ) : (
-            <Table caption="Claims broken" head={[{ label: "Claim" }, { label: "Block", align: "right" }, { label: "Paid", align: "right" }]}>
+            <Table
+              caption="Claims broken"
+              head={[
+                { label: "Claim" },
+                { label: "Block", align: "right" },
+                { label: "Paid", align: "right" },
+              ]}
+            >
               {p.breaks.map((b) => (
                 <tr key={b.claim}>
                   <td>
@@ -117,12 +166,21 @@ export function Profile({ address }: { address: string }) {
           {!p ? (
             <Skeleton className="h-48 w-full" />
           ) : sponsored.length === 0 ? (
-            <EmptyState title={me ? "You are not backing anyone else's claim" : "This address backs no one else's claims"}>
-              Adding to the pot of a claim you depend on is listed here. Stakes behind one&apos;s own
-              claims are under Claims thrown.
+            <EmptyState
+              title={
+                me
+                  ? "You are not backing anyone else's claim"
+                  : "This address backs no one else's claims"
+              }
+            >
+              Adding to the pot of a claim you depend on is listed here. Stakes behind one&apos;s
+              own claims are under Claims thrown.
             </EmptyState>
           ) : (
-            <Table caption="Claims backed" head={[{ label: "Claim" }, { label: "State" }, { label: "Staked", align: "right" }]}>
+            <Table
+              caption="Claims backed"
+              head={[{ label: "Claim" }, { label: "State" }, { label: "Staked", align: "right" }]}
+            >
               {sponsored.map((b) => (
                 <tr key={b.claim}>
                   <td>

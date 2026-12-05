@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
-  claimFile, claimPath, gagePackage, packageFiles, standingFor, TEMPLATES, validateDraft, type ClaimDraft,
+  claimFile,
+  claimPath,
+  gagePackage,
+  packageFiles,
+  standingFor,
+  TEMPLATES,
+  validateDraft,
+  type ClaimDraft,
 } from "./templates";
 
 const reg = "gno.land/r/gage/gage";
@@ -43,10 +50,16 @@ describe("claim templates", () => {
     expect(src).toContain('Title:       "a\\"b\\\\c\\n`d",');
   });
   it("produces the three package files", () => {
-    expect(packageFiles(draft(), reg, author).map((f) => f.name)).toEqual(["check.gno", "claim.gno", "gnomod.toml"]);
+    expect(packageFiles(draft(), reg, author).map((f) => f.name)).toEqual([
+      "check.gno",
+      "claim.gno",
+      "gnomod.toml",
+    ]);
   });
   it("rejects bad names, missing words and a missing check function", () => {
-    const e = validateDraft(draft({ name: "My-Claim", whatBreaks: " ", check: "package mysort\n" }));
+    const e = validateDraft(
+      draft({ name: "My-Claim", whatBreaks: " ", check: "package mysort\n" }),
+    );
     expect(e.name).toBeTruthy();
     expect(e.whatBreaks).toBeTruthy();
     expect(e.check).toBeTruthy();

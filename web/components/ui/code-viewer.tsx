@@ -47,7 +47,10 @@ export function CodeViewer({
           >
             {tokens.map((line, i) => (
               <div key={i} {...getLineProps({ line })} className="flex px-3">
-                <span className="mr-4 w-8 shrink-0 select-none text-right text-muted/60" aria-hidden="true">
+                <span
+                  className="mr-4 w-8 shrink-0 select-none text-right text-muted/60"
+                  aria-hidden="true"
+                >
                   {i + 1}
                 </span>
                 <span className="whitespace-pre">

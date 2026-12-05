@@ -3,7 +3,8 @@
 import { useSyncExternalStore } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { balance, chainStatus } from "@/lib/gno/rpc";
-import { packageSource, registry } from "@/lib/gno/registry";
+import { DEFAULT_NETWORK } from "@/lib/gno/networks";
+import { packageSource, registry, type Claim } from "@/lib/gno/registry";
 import { receipts } from "@/lib/gno/receipts";
 import { useNetwork } from "./settings";
 
@@ -53,13 +54,19 @@ export function useClaims(state = "") {
   });
 }
 
-export function useClaim(id: number) {
+/**
+ * One claim. `initial` is a copy the server already read from the default
+ * network; it is used for the first paint and refreshed straight away.
+ */
+export function useClaim(id: number, initial?: Claim | null) {
   const net = useNetwork();
   return useQuery({
     queryKey: [net.id, "claim", id],
     queryFn: ({ signal }) => registry.claim(net, id, signal),
     enabled: Number.isInteger(id) && id > 0,
     ...live(net.blockSeconds * 2),
+    initialData: initial && net.id === DEFAULT_NETWORK ? initial : undefined,
+    initialDataUpdatedAt: 0,
     retry: false,
   });
 }
@@ -140,10 +147,15 @@ export function useTopBreakers() {
   });
 }
 
+/** Every receipt stored in this browser. */
+export function useAllReceipts() {
+  return useSyncExternalStore(receipts.subscribe, receipts.all, () => EMPTY);
+}
+
 /** Receipts stored in this browser for the current chain and registry. */
 export function useReceipts() {
   const net = useNetwork();
-  const all = useSyncExternalStore(receipts.subscribe, receipts.all, () => EMPTY);
+  const all = useAllReceipts();
   return all.filter((r) => r.chainId === net.chainId && r.registry === net.registry);
 }
 const EMPTY: never[] = [];

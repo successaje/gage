@@ -14,7 +14,15 @@ const LEFT = "polygon(0 0, 82% 0, 76% 22%, 85% 38%, 73% 58%, 81% 72%, 74% 100%, 
 const RIGHT = "polygon(82% 0, 100% 0, 100% 100%, 74% 100%, 81% 72%, 73% 58%, 85% 38%, 76% 22%)";
 
 /** A number that counts up to `ugnot` once, with tabular figures. */
-export function CountUp({ ugnot, play, className }: { ugnot: number; play: boolean; className?: string }) {
+export function CountUp({
+  ugnot,
+  play,
+  className,
+}: {
+  ugnot: number;
+  play: boolean;
+  className?: string;
+}) {
   const { reducedMotion } = useSettings();
   const v = useMotionValue(play && !reducedMotion ? 0 : ugnot);
   const text = useTransform(v, (x) => formatGnot(Math.round(x)));
@@ -84,14 +92,25 @@ export function ClaimHero({
       {breaking ? (
         // Two clipped copies of the card that move 1px apart: a 2px split.
         <>
-          <div className={base} style={{ clipPath: LEFT, translate: split ? "-1px 0" : "0 0", transition: "translate 180ms ease-out" }}>
+          <div
+            className={base}
+            style={{
+              clipPath: LEFT,
+              translate: split ? "-1px 0" : "0 0",
+              transition: "translate 180ms ease-out",
+            }}
+          >
             {children}
           </div>
           <div
             aria-hidden="true"
             inert
             className={cn(base, "absolute inset-0")}
-            style={{ clipPath: RIGHT, translate: split ? "1px 0" : "0 0", transition: "translate 180ms ease-out" }}
+            style={{
+              clipPath: RIGHT,
+              translate: split ? "1px 0" : "0 0",
+              transition: "translate 180ms ease-out",
+            }}
           >
             {children}
           </div>
@@ -101,7 +120,12 @@ export function ClaimHero({
       )}
 
       {(broken || effect === "break") && (
-        <svg className="pointer-events-none absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg
+          className="pointer-events-none absolute inset-0 size-full"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
           <motion.path
             d={CRACK}
             fill="none"
@@ -127,7 +151,10 @@ export function ClaimHero({
       )}
 
       {effect === "held" && !reducedMotion && (
-        <svg className="pointer-events-none absolute inset-0 size-full overflow-visible" aria-hidden="true">
+        <svg
+          className="pointer-events-none absolute inset-0 size-full overflow-visible"
+          aria-hidden="true"
+        >
           <motion.rect
             x="0.75"
             y="0.75"

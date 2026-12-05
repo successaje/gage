@@ -108,7 +108,9 @@ export function TryConsole({
         <AnimatePresence mode="wait">
           {outcome && (
             <motion.div
-              key={outcome.kind + outcome.input + ("result" in outcome ? outcome.result.broken : "")}
+              key={
+                outcome.kind + outcome.input + ("result" in outcome ? outcome.result.broken : "")
+              }
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
@@ -142,7 +144,9 @@ export function TryConsole({
                 <div className="flex gap-2.5">
                   <AlertTriangle size={18} className="mt-0.5 shrink-0 text-expiring-ink" />
                   <div>
-                    <p className="font-medium text-expiring-ink">Suspicious: the check ran out of gas.</p>
+                    <p className="font-medium text-expiring-ink">
+                      Suspicious: the check ran out of gas.
+                    </p>
                     <p className="mt-0.5 text-muted">
                       An input that exhausts gas cannot be proven on chain, because the reveal
                       transaction would abort instead of paying out. This claim may be unbreakable

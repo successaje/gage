@@ -21,6 +21,10 @@ export default async function Image({ params }: { params: Promise<{ address: str
       footer: `${p.held} held · ${p.broken} broken · ${formatGnot(p.earned)} GNOT earned by breaking`,
     });
   } catch {
-    return ogImage({ eyebrow: "Profile", title: name, footer: "Stake on your code. The chain pays whoever breaks it." });
+    return ogImage({
+      eyebrow: "Profile",
+      title: name,
+      footer: "Stake on your code. The chain pays whoever breaks it.",
+    });
   }
 }

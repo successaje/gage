@@ -36,7 +36,9 @@ export function NetworkPill() {
         href="/settings"
         className={cn(
           "tnum hidden h-7 items-center gap-1.5 rounded-full border px-2.5 text-xs sm:inline-flex",
-          net.testnet ? "border-expiring-ink/50 text-expiring-ink" : "border-border-strong text-muted",
+          net.testnet
+            ? "border-expiring-ink/50 text-expiring-ink"
+            : "border-border-strong text-muted",
         )}
       >
         <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
@@ -129,7 +131,9 @@ export function Header() {
                 <span
                   className={cn(
                     "tnum absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[0.625rem] font-semibold",
-                    ready > 0 ? "bg-ember text-on-accent" : "bg-surface-2 text-text ring-1 ring-border-strong",
+                    ready > 0
+                      ? "bg-ember text-on-accent"
+                      : "bg-surface-2 text-text ring-1 ring-border-strong",
                   )}
                   aria-hidden="true"
                 >
@@ -138,7 +142,12 @@ export function Header() {
               )}
             </button>
             <AccountButton />
-            <button type="button" className={cn(iconBtn, "md:hidden")} onClick={() => setMenu(true)} aria-label="Open menu">
+            <button
+              type="button"
+              className={cn(iconBtn, "md:hidden")}
+              onClick={() => setMenu(true)}
+              aria-label="Open menu"
+            >
               <Menu size={20} aria-hidden="true" />
             </button>
           </div>
@@ -147,8 +156,18 @@ export function Header() {
 
       <Sheet open={menu} onOpenChange={setMenu} title="Menu" side="top">
         <nav aria-label="Mobile" className="-mx-2 flex flex-col">
-          {[...NAV, { href: "/new", label: "Throw down a gage" }, { href: "/me/breaks", label: "Your breaks" }, { href: "/settings", label: "Settings" }].map((n) => (
-            <Link key={n.href} href={n.href} onClick={() => setMenu(false)} className="flex h-14 items-center rounded-md px-3 text-lg font-medium hover:bg-surface-2">
+          {[
+            ...NAV,
+            { href: "/new", label: "Throw down a gage" },
+            { href: "/me/breaks", label: "Your breaks" },
+            { href: "/settings", label: "Settings" },
+          ].map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              onClick={() => setMenu(false)}
+              className="flex h-14 items-center rounded-md px-3 text-lg font-medium hover:bg-surface-2"
+            >
               {n.label}
             </Link>
           ))}

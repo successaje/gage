@@ -3,13 +3,30 @@
 import { useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import {
-  CommitLockIcon, CrackIcon, EmberIcon, GageIcon, RevealKeyIcon, SealIcon, ShieldHeldIcon,
+  CommitLockIcon,
+  CrackIcon,
+  EmberIcon,
+  GageIcon,
+  RevealKeyIcon,
+  SealIcon,
+  ShieldHeldIcon,
 } from "@/components/brand/icons";
 import { Logo, LogoMark, Wordmark } from "@/components/brand/logo";
 import { ClaimCard } from "@/components/claim/claim-card";
 import { ClaimHero, type HeroEffect } from "@/components/claim/hero";
 import {
-  AddressChip, Amount, Badge, Card, EmptyState, Pagination, Skeleton, Stat, StatePill, Table, Timeline, TimelineItem,
+  AddressChip,
+  Amount,
+  Badge,
+  Card,
+  EmptyState,
+  Pagination,
+  Skeleton,
+  Stat,
+  StatePill,
+  Table,
+  Timeline,
+  TimelineItem,
 } from "@/components/ui/basics";
 import { BlockCountdown } from "@/components/ui/block-countdown";
 import { Button } from "@/components/ui/button";
@@ -24,23 +41,56 @@ import { Tooltip } from "@/components/ui/tooltip";
 import type { ClaimState, ClaimSummary } from "@/lib/gno/registry";
 
 const TOKENS = [
-  ["bg", "page"], ["surface-1", "cards"], ["surface-2", "raised, hover"], ["border", "hairlines"],
-  ["border-strong", "inputs, dividers"], ["text", "primary text"], ["text-muted", "secondary text"],
-  ["ember", "stakes, primary action, focus"], ["held", "Held"], ["broken", "Broken"], ["expiring", "Expiring"], ["gold", "top ranks"],
+  ["bg", "page"],
+  ["surface-1", "cards"],
+  ["surface-2", "raised, hover"],
+  ["border", "hairlines"],
+  ["border-strong", "inputs, dividers"],
+  ["text", "primary text"],
+  ["text-muted", "secondary text"],
+  ["ember", "stakes, primary action, focus"],
+  ["held", "Held"],
+  ["broken", "Broken"],
+  ["expiring", "Expiring"],
+  ["gold", "top ranks"],
 ];
 const SCALE: [string, string][] = [
-  ["text-xs", "12"], ["text-sm", "14"], ["text-base", "16"], ["text-lg", "18"], ["text-xl", "22"],
-  ["text-2xl", "28"], ["text-3xl", "36"], ["text-4xl", "48"], ["text-5xl", "64"],
+  ["text-xs", "12"],
+  ["text-sm", "14"],
+  ["text-base", "16"],
+  ["text-lg", "18"],
+  ["text-xl", "22"],
+  ["text-2xl", "28"],
+  ["text-3xl", "36"],
+  ["text-4xl", "48"],
+  ["text-5xl", "64"],
 ];
 const ADDR = "g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5";
 
 // Sample data for showing components. It is not chain data and is labelled.
 const sample = (state: ClaimState, over: Partial<ClaimSummary> = {}): ClaimSummary => ({
-  id: 0, path: "gno.land/r/sample/claim", author: ADDR, title: "Sample: Sort returns a sorted permutation",
-  target: "gno.land/p/sample/sorts", state, pot: state === "open" || state === "expiring" ? 25_000_000 : 0,
-  createdHeight: 10, openedHeight: 12, openedTime: 0, expiry: 5000, backers: 2, commits: 3, failedTries: 2, panicsPass: false,
-  payout: state === "broken" ? 25_000_000 : 0, brokenBy: state === "broken" ? ADDR : "", brokenHeight: 900, heldHeight: 0,
-  standing: 1250, height: state === "expiring" ? 4800 : 1200, ...over,
+  id: 0,
+  path: "gno.land/r/sample/claim",
+  author: ADDR,
+  title: "Sample: Sort returns a sorted permutation",
+  target: "gno.land/p/sample/sorts",
+  state,
+  pot: state === "open" || state === "expiring" ? 25_000_000 : 0,
+  createdHeight: 10,
+  openedHeight: 12,
+  openedTime: 0,
+  expiry: 5000,
+  backers: 2,
+  commits: 3,
+  failedTries: 2,
+  panicsPass: false,
+  payout: state === "broken" ? 25_000_000 : 0,
+  brokenBy: state === "broken" ? ADDR : "",
+  brokenHeight: 900,
+  heldHeight: 0,
+  standing: 1250,
+  height: state === "expiring" ? 4800 : 1200,
+  ...over,
 });
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
@@ -88,7 +138,10 @@ export function Styleguide() {
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-6">
           {TOKENS.map(([name, use]) => (
             <div key={name}>
-              <div className="h-16 rounded-md border border-border-strong" style={{ background: `var(--${name})` }} />
+              <div
+                className="h-16 rounded-md border border-border-strong"
+                style={{ background: `var(--${name})` }}
+              />
               <p className="tnum mt-2 text-sm">{name}</p>
               <p className="text-xs text-muted">{use}</p>
             </div>
@@ -117,8 +170,13 @@ export function Styleguide() {
         <div className="flex flex-wrap gap-8">
           {(
             [
-              ["gage", GageIcon], ["seal", SealIcon], ["crack", CrackIcon], ["shield-held", ShieldHeldIcon],
-              ["commit-lock", CommitLockIcon], ["reveal-key", RevealKeyIcon], ["ember", EmberIcon],
+              ["gage", GageIcon],
+              ["seal", SealIcon],
+              ["crack", CrackIcon],
+              ["shield-held", ShieldHeldIcon],
+              ["commit-lock", CommitLockIcon],
+              ["reveal-key", RevealKeyIcon],
+              ["ember", EmberIcon],
             ] as const
           ).map(([name, Icon]) => (
             <div key={name} className="flex flex-col items-center gap-2">
@@ -162,7 +220,16 @@ export function Styleguide() {
           </Field>
           <div>
             <p className="mb-1.5 text-sm font-medium">Select</p>
-            <Select label="Example select" value={sel} onChange={setSel} options={[{ value: "a", label: "Newest" }, { value: "b", label: "Largest stake" }]} className="w-48" />
+            <Select
+              label="Example select"
+              value={sel}
+              onChange={setSel}
+              options={[
+                { value: "a", label: "Newest" },
+                { value: "b", label: "Largest stake" },
+              ]}
+              className="w-48"
+            />
           </div>
         </div>
       </Block>
@@ -197,8 +264,18 @@ export function Styleguide() {
       <Block title="Block countdown">
         <div className="flex flex-wrap items-center gap-8">
           <BlockCountdown from={0} to={100} height={height} label="until expiry" />
-          <BlockCountdown from={0} to={100} height={height} tone="expiring" label="left to reveal" />
-          <Button variant="secondary" size="sm" onClick={() => setHeight((h) => (h >= 100 ? 0 : h + 10))}>
+          <BlockCountdown
+            from={0}
+            to={100}
+            height={height}
+            tone="expiring"
+            label="left to reveal"
+          />
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setHeight((h) => (h >= 100 ? 0 : h + 10))}
+          >
             Advance 10 blocks
           </Button>
         </div>
@@ -212,7 +289,12 @@ export function Styleguide() {
           <ClaimCard claim={sample("held")} />
         </div>
         <div className="mt-8 max-w-2xl">
-          <ClaimHero effect={effect} onEffectEnd={() => setEffect(null)} staked={effect !== "break"} broken={false}>
+          <ClaimHero
+            effect={effect}
+            onEffectEnd={() => setEffect(null)}
+            staked={effect !== "break"}
+            broken={false}
+          >
             <StatePill state="open" />
             <p className="display mt-3 text-2xl">Sample: a claim hero card</p>
             <p className="mt-4 text-4xl font-medium">
@@ -234,9 +316,21 @@ export function Styleguide() {
       </Block>
 
       <Block title="Tabs, table, timeline, pagination">
-        <Tabs label="Example tabs" value={tab} onChange={setTab} tabs={[{ value: "one", label: "Table" }, { value: "two", label: "Timeline", count: 3 }, { value: "three", label: "Empty" }]}>
+        <Tabs
+          label="Example tabs"
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: "one", label: "Table" },
+            { value: "two", label: "Timeline", count: 3 },
+            { value: "three", label: "Empty" },
+          ]}
+        >
           <TabPanel value="one">
-            <Table caption="Sample table" head={[{ label: "Backer" }, { label: "Staked", align: "right" }]}>
+            <Table
+              caption="Sample table"
+              head={[{ label: "Backer" }, { label: "Staked", align: "right" }]}
+            >
               <tr>
                 <td>
                   <AddressChip address={ADDR} link={false} copy={false} />
@@ -247,7 +341,11 @@ export function Styleguide() {
               </tr>
               <tr>
                 <td>
-                  <AddressChip address="g1kcdd3n0d472g2p5l8svyg9t0wq6h5857nq992f" link={false} copy={false} />
+                  <AddressChip
+                    address="g1kcdd3n0d472g2p5l8svyg9t0wq6h5857nq992f"
+                    link={false}
+                    copy={false}
+                  />
                 </td>
                 <td className="text-right">
                   <Amount ugnot={5_000_000} />
@@ -266,7 +364,11 @@ export function Styleguide() {
             </Timeline>
           </TabPanel>
           <TabPanel value="three">
-            <EmptyState icon={<GageIcon size={30} />} title="An empty state says what would be here" action={<Button variant="secondary">And offers the next step</Button>}>
+            <EmptyState
+              icon={<GageIcon size={30} />}
+              title="An empty state says what would be here"
+              action={<Button variant="secondary">And offers the next step</Button>}
+            >
               It never shows made-up numbers to look busy.
             </EmptyState>
           </TabPanel>
@@ -281,25 +383,54 @@ export function Styleguide() {
           <Button variant="secondary" onClick={() => setSheet(true)}>
             Sheet
           </Button>
-          <Button variant="secondary" onClick={() => toast({ kind: "success", title: "Committed", body: "Reveal opens in 2 blocks." })}>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              toast({ kind: "success", title: "Committed", body: "Reveal opens in 2 blocks." })
+            }
+          >
             Success toast
           </Button>
-          <Button variant="secondary" onClick={() => toast({ kind: "error", title: "Your reveal window closed 12 blocks ago", body: "The claim is still open if you want to try again." })}>
+          <Button
+            variant="secondary"
+            onClick={() =>
+              toast({
+                kind: "error",
+                title: "Your reveal window closed 12 blocks ago",
+                body: "The claim is still open if you want to try again.",
+              })
+            }
+          >
             Error toast
           </Button>
         </div>
         <p className="mt-3 text-sm text-muted">Press ⌘K anywhere for the command menu.</p>
-        <Dialog open={dialog} onOpenChange={setDialog} title="A dialog" description="Dialogs always have a title and trap focus.">
+        <Dialog
+          open={dialog}
+          onOpenChange={setDialog}
+          title="A dialog"
+          description="Dialogs always have a title and trap focus."
+        >
           <Button onClick={() => setDialog(false)}>Close</Button>
         </Dialog>
-        <Sheet open={sheet} onOpenChange={setSheet} title="A sheet" description="Used for the break tray and the mobile menu.">
+        <Sheet
+          open={sheet}
+          onOpenChange={setSheet}
+          title="A sheet"
+          description="Used for the break tray and the mobile menu."
+        >
           <Button onClick={() => setSheet(false)}>Close</Button>
         </Sheet>
       </Block>
 
       <Block title="Code and skeleton">
         <div className="grid gap-6 lg:grid-cols-2">
-          <CodeViewer filename="check.gno" code={'func check(input string) error {\n\txs, err := pg.Ints(input)\n\tif err != nil {\n\t\treturn nil // not a counterexample\n\t}\n\treturn verify(sorts.Sort(xs), xs)\n}\n'} />
+          <CodeViewer
+            filename="check.gno"
+            code={
+              "func check(input string) error {\n\txs, err := pg.Ints(input)\n\tif err != nil {\n\t\treturn nil // not a counterexample\n\t}\n\treturn verify(sorts.Sort(xs), xs)\n}\n"
+            }
+          />
           <Card className="space-y-3 p-5">
             <Skeleton className="h-6 w-24 rounded-full" />
             <Skeleton className="h-5 w-full" />

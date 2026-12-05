@@ -32,7 +32,11 @@ export function Field({
   label: string;
   hint?: React.ReactNode;
   error?: string | null;
-  children: (p: { id: string; "aria-describedby"?: string; "aria-invalid"?: boolean }) => React.ReactNode;
+  children: (p: {
+    id: string;
+    "aria-describedby"?: string;
+    "aria-invalid"?: boolean;
+  }) => React.ReactNode;
   className?: string;
 }) {
   const id = useId();

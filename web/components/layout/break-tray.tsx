@@ -39,7 +39,10 @@ export function BreakRow({
     <li className="rounded-md border border-border bg-bg p-3.5">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <Link href={`/claims/${r.claimId}`} className="block truncate text-sm font-medium hover:text-ember-ink">
+          <Link
+            href={`/claims/${r.claimId}`}
+            className="block truncate text-sm font-medium hover:text-ember-ink"
+          >
             {r.title ?? `Claim #${r.claimId}`}
           </Link>
           <p className="tnum mt-0.5 truncate text-xs text-muted" title={r.input}>
@@ -55,7 +58,10 @@ export function BreakRow({
           >
             <Download size={15} aria-hidden="true" />
           </button>
-          {(phase === "closed" || phase === "broke" || phase === "held" || phase === "unconfirmed") && (
+          {(phase === "closed" ||
+            phase === "broke" ||
+            phase === "held" ||
+            phase === "unconfirmed") && (
             <button
               type="button"
               aria-label="Remove receipt"
@@ -70,11 +76,22 @@ export function BreakRow({
 
       <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
         {phase === "waiting" && chain && (
-          <BlockCountdown from={chain.height} to={chain.revealFrom} height={height} label="until you can reveal" />
+          <BlockCountdown
+            from={chain.height}
+            to={chain.revealFrom}
+            height={height}
+            label="until you can reveal"
+          />
         )}
         {phase === "ready" && chain && (
           <>
-            <BlockCountdown from={chain.revealFrom} to={chain.revealUntil} height={height} tone="expiring" label="left to reveal" />
+            <BlockCountdown
+              from={chain.revealFrom}
+              to={chain.revealUntil}
+              height={height}
+              tone="expiring"
+              label="left to reveal"
+            />
             <motion.div
               initial={{ boxShadow: "0 0 0 0 rgb(255 122 61 / 0.6)" }}
               animate={{ boxShadow: "0 0 0 10px rgb(255 122 61 / 0)" }}
@@ -99,7 +116,9 @@ export function BreakRow({
             was lost but gas. If the claim is still open you can commit again.
           </p>
         )}
-        {phase === "broke" && <p className="text-xs text-held-ink">You broke this claim and were paid.</p>}
+        {phase === "broke" && (
+          <p className="text-xs text-held-ink">You broke this claim and were paid.</p>
+        )}
         {phase === "held" && (
           <p className="text-xs text-muted">Revealed. The claim held against this input.</p>
         )}
@@ -122,8 +141,16 @@ export function BreakRow({
           onRevealed?.(res);
           toast(
             res.broke
-              ? { kind: "success", title: "Claim broken", body: "The pot was sent to your account." }
-              : { kind: "info", title: "The claim held", body: "That input did not break it on chain." },
+              ? {
+                  kind: "success",
+                  title: "Claim broken",
+                  body: "The pot was sent to your account.",
+                }
+              : {
+                  kind: "info",
+                  title: "The claim held",
+                  body: "That input did not break it on chain.",
+                },
           );
         }}
       />
@@ -132,7 +159,13 @@ export function BreakRow({
   );
 }
 
-export function BreakTray({ open, onOpenChange }: { open: boolean; onOpenChange(o: boolean): void }) {
+export function BreakTray({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange(o: boolean): void;
+}) {
   const { address, requestConnect } = useWallet();
   const { items, height, live } = usePendingBreaks();
   const params = useProtocol();
@@ -164,10 +197,18 @@ export function BreakTray({ open, onOpenChange }: { open: boolean; onOpenChange(
         </ul>
       )}
       <div className="mt-6 flex items-center justify-between text-sm">
-        <Link href="/me/breaks" onClick={() => onOpenChange(false)} className="text-ember-ink hover:underline">
+        <Link
+          href="/me/breaks"
+          onClick={() => onOpenChange(false)}
+          className="text-ember-ink hover:underline"
+        >
           All receipts and history{items.length > 0 ? ` (${items.length})` : ""}
         </Link>
-        <Link href="/settings" onClick={() => onOpenChange(false)} className="text-muted hover:text-text">
+        <Link
+          href="/settings"
+          onClick={() => onOpenChange(false)}
+          className="text-muted hover:text-text"
+        >
           Import a receipt
         </Link>
       </div>

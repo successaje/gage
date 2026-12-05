@@ -27,7 +27,12 @@ export function Breaks() {
           items.length > 0 ? (
             <Button
               variant="secondary"
-              onClick={() => downloadText(`gage-receipts-${net.chainId}.json`, receipts.export(items.map((i) => i.receipt)))}
+              onClick={() =>
+                downloadText(
+                  `gage-receipts-${net.chainId}.json`,
+                  receipts.export(items.map((i) => i.receipt)),
+                )
+              }
             >
               <Download size={15} aria-hidden="true" /> Export all receipts
             </Button>
@@ -39,7 +44,11 @@ export function Breaks() {
       </PageHeader>
 
       {!address ? (
-        <EmptyState icon={<CommitLockIcon size={30} />} title="Connect to see your commits" action={<Button onClick={requestConnect}>Connect</Button>}>
+        <EmptyState
+          icon={<CommitLockIcon size={30} />}
+          title="Connect to see your commits"
+          action={<Button onClick={requestConnect}>Connect</Button>}
+        >
           Receipts are shown for the connected account.
         </EmptyState>
       ) : items.length === 0 ? (
@@ -81,7 +90,9 @@ export function Breaks() {
               History ({past.length})
             </h2>
             {past.length === 0 ? (
-              <p className="text-sm text-muted">Revealed and expired commits will be listed here.</p>
+              <p className="text-sm text-muted">
+                Revealed and expired commits will be listed here.
+              </p>
             ) : (
               <ul className="space-y-3">
                 {past.map((i) => (

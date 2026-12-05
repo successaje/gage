@@ -27,4 +27,3 @@ export const buttonClass = (variant: Variant = "primary", size: Size = "md", cla
     sizes[size],
     className,
   );
-

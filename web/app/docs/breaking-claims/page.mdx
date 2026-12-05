@@ -40,7 +40,7 @@ is split in two:
 1. **Commit.** You send only a hash of the input, a random salt, your address
    and the claim id. The hash reveals nothing about the input.
 2. **Reveal.** At least 2 blocks later you send the input and the salt. The
-   registry recomputes the hash, checks that it matches a commit of *yours*,
+   registry recomputes the hash, checks that it matches a commit of _yours_,
    and runs the claim.
 
 Someone who copies your reveal has no matching commit under their own
@@ -51,9 +51,8 @@ blocks after that. Miss it and the commit is dead. The claim is still open,
 so you can commit again.
 
 <Callout type="warn">
-The first valid reveal to be included wins. If two people find the same bug,
-committing earlier does not reserve the pot. Reveal as soon as your window
-opens.
+  The first valid reveal to be included wins. If two people find the same bug, committing earlier
+  does not reserve the pot. Reveal as soon as your window opens.
 </Callout>
 
 ## In the web app
@@ -113,11 +112,11 @@ deposit for the bytes it adds to the chain. Gage itself charges nothing.
 
 Measured on a local development chain with the example claims:
 
-| Transaction | Gas used | Storage deposit |
-|---|---|---|
-| Commit | about 7 million | 270,600 ugnot (0.27 GNOT) |
+| Transaction                  | Gas used         | Storage deposit           |
+| ---------------------------- | ---------------- | ------------------------- |
+| Commit                       | about 7 million  | 270,600 ugnot (0.27 GNOT) |
 | Reveal that breaks the claim | about 11 million | 318,400 ugnot (0.32 GNOT) |
-| Reveal that holds | 9 to 10 million | smaller |
+| Reveal that holds            | 9 to 10 million  | smaller                   |
 
 Fees and the deposit rate are set by each network and will differ. Give a
 reveal a generous gas limit: a reveal that runs out of gas is rejected and

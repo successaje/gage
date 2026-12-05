@@ -117,7 +117,16 @@ export function unquoteGo(lit: string): string {
     }
     const n = s[++i]!;
     const simple: Record<string, number> = {
-      a: 7, b: 8, f: 12, n: 10, r: 13, t: 9, v: 11, "\\": 92, '"': 34, "'": 39,
+      a: 7,
+      b: 8,
+      f: 12,
+      n: 10,
+      r: 13,
+      t: 9,
+      v: 11,
+      "\\": 92,
+      '"': 34,
+      "'": 39,
     };
     if (n in simple) bytes.push(simple[n]!);
     else if (n === "x") {
@@ -162,7 +171,8 @@ interface StatusResult {
 }
 
 export async function chainStatus(net: Network, signal?: AbortSignal) {
-  const r = await call<StatusResult>(net, "status", [], signal);
+  // The node wants named params here; an empty positional list is refused.
+  const r = await call<StatusResult>(net, "status", {}, signal);
   return {
     chainId: r.node_info.network,
     height: Number(r.sync_info.latest_block_height),

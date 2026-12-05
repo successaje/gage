@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Check, ExternalLink } from "lucide-react";
 import { GageIcon, SealIcon } from "@/components/brand/icons";
-import { BadgeSnippet } from "@/components/claim/panels";
+import { BadgeSnippet, useOrigin } from "@/components/claim/panels";
 import { TryConsole } from "@/components/claim/try-console";
 import { Amount, CopyButton, Skeleton } from "@/components/ui/basics";
 import { BlockSpan } from "@/components/ui/block-countdown";
@@ -20,8 +20,16 @@ import { TxExplainer } from "@/components/ui/tx-explainer";
 import { cn } from "@/lib/cn";
 import { formatGnot, formatInt, parseGnot } from "@/lib/format";
 import {
-  claimFile, claimPath, gagePackage, LIMITS, packageFiles, standingFor, TEMPLATES, validateDraft,
-  type ClaimDraft, type TemplateId,
+  claimFile,
+  claimPath,
+  gagePackage,
+  LIMITS,
+  packageFiles,
+  standingFor,
+  TEMPLATES,
+  validateDraft,
+  type ClaimDraft,
+  type TemplateId,
 } from "@/lib/claims/templates";
 import { gnowebUrl } from "@/lib/gno/networks";
 import { NotDeployedError, registry } from "@/lib/gno/registry";
@@ -61,9 +69,17 @@ export default function Wizard() {
     const resume = Number(sp.get("resume"));
     if (resume > 0) return { step: 5, claimId: resume, d: empty, touched: false };
     try {
-      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as { d: ClaimDraft; step: number } | null;
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) ?? "null") as {
+        d: ClaimDraft;
+        step: number;
+      } | null;
       if (saved?.d?.name !== undefined) {
-        return { step: Math.min(saved.step ?? 0, 4), claimId: 0, d: { ...empty, ...saved.d }, touched: true };
+        return {
+          step: Math.min(saved.step ?? 0, 4),
+          claimId: 0,
+          d: { ...empty, ...saved.d },
+          touched: true,
+        };
       }
     } catch {
       /* a corrupt draft is ignored */
@@ -90,7 +106,10 @@ export default function Wizard() {
   const gagePkg = net.registry ? gagePackage(net.registry) : "";
   const d = useMemo<ClaimDraft>(() => {
     const namespace = raw.namespace || address || "";
-    const check = touchedCheck || !raw.name || !raw.target || !gagePkg ? raw.check : tpl.check(raw.name, raw.target, gagePkg);
+    const check =
+      touchedCheck || !raw.name || !raw.target || !gagePkg
+        ? raw.check
+        : tpl.check(raw.name, raw.target, gagePkg);
     return { ...raw, namespace, check };
   }, [raw, address, touchedCheck, tpl, gagePkg]);
 
@@ -168,7 +187,10 @@ export default function Wizard() {
         one to deploy, one to stake. Nothing is at risk until the second.
       </PageHeader>
 
-      <ol aria-label="Steps" className="mb-10 flex gap-1 overflow-x-auto pb-1">
+      <ol
+        aria-label="Steps"
+        className="mb-10 flex gap-1 overflow-x-auto pb-1 [scrollbar-width:none]"
+      >
         {STEPS.map((s, i) => {
           const reachable = i <= step || stepOk.slice(0, i).every(Boolean);
           const locked = claimId > 0 && i < 5; // deployed code cannot be edited
@@ -181,12 +203,18 @@ export default function Wizard() {
                 onClick={() => setStep(i)}
                 className={cn(
                   "w-full min-w-24 border-t-2 pt-2.5 text-left text-sm transition-colors disabled:cursor-default",
-                  i === step ? "border-ember text-text" : i < step ? "border-held text-muted" : "border-border text-muted",
+                  i === step
+                    ? "border-ember text-text"
+                    : i < step
+                      ? "border-held text-muted"
+                      : "border-border text-muted",
                 )}
               >
                 <span className="tnum mr-1.5 text-xs">{i + 1}</span>
                 {s}
-                {i < step && <Check size={12} className="ml-1 inline text-held-ink" aria-label="done" />}
+                {i < step && (
+                  <Check size={12} className="ml-1 inline text-held-ink" aria-label="done" />
+                )}
               </button>
             </li>
           );
@@ -199,7 +227,9 @@ export default function Wizard() {
             <h2 id="s0" className="text-xl font-semibold">
               What kind of claim?
             </h2>
-            <p className="mt-1 text-muted">Pick the closest shape. You can change every line later.</p>
+            <p className="mt-1 text-muted">
+              Pick the closest shape. You can change every line later.
+            </p>
             <div role="radiogroup" aria-label="Template" className="mt-6 grid gap-3 sm:grid-cols-2">
               {TEMPLATES.map((t) => (
                 <button
@@ -210,16 +240,22 @@ export default function Wizard() {
                   onClick={() => {
                     const patch: Partial<ClaimDraft> = { template: t.id as TemplateId };
                     // Fill the words only if the author has not written their own.
-                    if (!d.title || TEMPLATES.some((x) => x.title === d.title)) patch.title = t.title;
-                    if (!d.property || TEMPLATES.some((x) => x.property === d.property)) patch.property = t.property;
-                    if (!d.whatBreaks || TEMPLATES.some((x) => x.whatBreaks === d.whatBreaks)) patch.whatBreaks = t.whatBreaks;
-                    if (!d.inputFormat || TEMPLATES.some((x) => x.inputFormat === d.inputFormat)) patch.inputFormat = t.inputFormat;
+                    if (!d.title || TEMPLATES.some((x) => x.title === d.title))
+                      patch.title = t.title;
+                    if (!d.property || TEMPLATES.some((x) => x.property === d.property))
+                      patch.property = t.property;
+                    if (!d.whatBreaks || TEMPLATES.some((x) => x.whatBreaks === d.whatBreaks))
+                      patch.whatBreaks = t.whatBreaks;
+                    if (!d.inputFormat || TEMPLATES.some((x) => x.inputFormat === d.inputFormat))
+                      patch.inputFormat = t.inputFormat;
                     set(patch);
                     setTouchedCheck(false);
                   }}
                   className={cn(
                     "rounded-lg border p-4 text-left transition-colors",
-                    d.template === t.id ? "border-ember bg-surface-1" : "border-border hover:border-border-strong",
+                    d.template === t.id
+                      ? "border-ember bg-surface-1"
+                      : "border-border hover:border-border-strong",
                   )}
                 >
                   <span className="font-medium">{t.name}</span>
@@ -241,40 +277,80 @@ export default function Wizard() {
               hint="The import path of a package that is already deployed on this network."
             >
               {(p) => (
-                <Input {...p} value={d.target} onChange={(e) => set({ target: e.target.value.trim() })} placeholder="gno.land/p/gage/examples/sorts" className="tnum" spellCheck={false} />
+                <Input
+                  {...p}
+                  value={d.target}
+                  onChange={(e) => set({ target: e.target.value.trim() })}
+                  placeholder="gno.land/p/gage/examples/sorts"
+                  className="tnum"
+                  spellCheck={false}
+                />
               )}
             </Field>
             <div aria-live="polite" className="min-h-6 text-sm">
-              {target.isFetching && <span className="text-muted">Looking for the package on {net.name}…</span>}
+              {target.isFetching && (
+                <span className="text-muted">Looking for the package on {net.name}…</span>
+              )}
               {target.isError && d.target && !errors.target && (
                 <span className="text-broken-ink">
-                  No package at that path on {net.name}. Deploy your code first, or check the spelling.
+                  No package at that path on {net.name}. Deploy your code first, or check the
+                  spelling.
                 </span>
               )}
               {target.data && (
                 <span className="text-held-ink">
                   Found on chain: {target.data.map((f) => f.name).join(", ")}.{" "}
-                  <a href={gnowebUrl(net, d.target, "$source")} target="_blank" rel="noreferrer" className="underline">
+                  <a
+                    href={gnowebUrl(net, d.target, "$source")}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline"
+                  >
                     View source
                   </a>
                 </span>
               )}
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Claim name" error={d.name && errors.name ? errors.name : null} hint="Becomes the realm's package name.">
-                {(p) => <Input {...p} value={d.name} onChange={(e) => set({ name: e.target.value.trim() })} placeholder="sortclaim" className="tnum" spellCheck={false} />}
+              <Field
+                label="Claim name"
+                error={d.name && errors.name ? errors.name : null}
+                hint="Becomes the realm's package name."
+              >
+                {(p) => (
+                  <Input
+                    {...p}
+                    value={d.name}
+                    onChange={(e) => set({ name: e.target.value.trim() })}
+                    placeholder="sortclaim"
+                    className="tnum"
+                    spellCheck={false}
+                  />
+                )}
               </Field>
               <Field
                 label="Namespace"
                 error={d.namespace && errors.namespace ? errors.namespace : null}
                 hint="Your address always works. A registered username works too."
               >
-                {(p) => <Input {...p} value={d.namespace} onChange={(e) => set({ namespace: e.target.value.trim() })} placeholder={address ?? "g1…"} className="tnum" spellCheck={false} />}
+                {(p) => (
+                  <Input
+                    {...p}
+                    value={d.namespace}
+                    onChange={(e) => set({ namespace: e.target.value.trim() })}
+                    placeholder={address ?? "g1…"}
+                    className="tnum"
+                    spellCheck={false}
+                  />
+                )}
               </Field>
             </div>
             <p className="text-sm text-muted">
-              The claim will live at <span className="tnum text-text">{d.name && d.namespace ? path : "gno.land/r/<namespace>/<name>"}</span>.
-              {!address && " Connect a wallet to fill in your address."}
+              The claim will live at{" "}
+              <span className="tnum text-text">
+                {d.name && d.namespace ? path : "gno.land/r/<namespace>/<name>"}
+              </span>
+              .{!address && " Connect a wallet to fill in your address."}
             </p>
           </section>
         )}
@@ -314,7 +390,11 @@ export default function Wizard() {
               >
                 Reset to the template
               </button>
-              <Link href="/docs/writing-claims" target="_blank" className="text-muted hover:text-text">
+              <Link
+                href="/docs/writing-claims"
+                target="_blank"
+                className="text-muted hover:text-text"
+              >
                 How to write a good claim
               </Link>
             </div>
@@ -329,25 +409,65 @@ export default function Wizard() {
                 Say it in words
               </h2>
               <p className="mt-1 text-muted">
-                These are stored on chain with the claim and cannot be edited later. They should
-                say exactly what the code checks, no more.
+                These are stored on chain with the claim and cannot be edited later. They should say
+                exactly what the code checks, no more.
               </p>
             </div>
-            <Field label="Title" error={errors.title && d.title !== "" ? errors.title : null} hint={`${d.title.length}/${LIMITS.title}`}>
-              {(p) => <Input {...p} value={d.title} onChange={(e) => set({ title: e.target.value })} placeholder="Sort returns a sorted permutation" />}
+            <Field
+              label="Title"
+              error={errors.title && d.title !== "" ? errors.title : null}
+              hint={`${d.title.length}/${LIMITS.title}`}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  value={d.title}
+                  onChange={(e) => set({ title: e.target.value })}
+                  placeholder="Sort returns a sorted permutation"
+                />
+              )}
             </Field>
-            <Field label="Property" error={errors.property && d.property !== "" ? errors.property : null} hint="The property in plain English, as precise as the code.">
-              {(p) => <Textarea {...p} rows={3} value={d.property} onChange={(e) => set({ property: e.target.value })} />}
+            <Field
+              label="Property"
+              error={errors.property && d.property !== "" ? errors.property : null}
+              hint="The property in plain English, as precise as the code."
+            >
+              {(p) => (
+                <Textarea
+                  {...p}
+                  rows={3}
+                  value={d.property}
+                  onChange={(e) => set({ property: e.target.value })}
+                />
+              )}
             </Field>
             <Field
               label="What would break this?"
               error={errors.whatBreaks && d.whatBreaks !== "" ? errors.whatBreaks : null}
               hint="Describe a counterexample. If you cannot imagine one, the claim may be trivially true, and a claim that cannot fail tells nobody anything."
             >
-              {(p) => <Textarea {...p} rows={3} value={d.whatBreaks} onChange={(e) => set({ whatBreaks: e.target.value })} />}
+              {(p) => (
+                <Textarea
+                  {...p}
+                  rows={3}
+                  value={d.whatBreaks}
+                  onChange={(e) => set({ whatBreaks: e.target.value })}
+                />
+              )}
             </Field>
-            <Field label="Input format" error={errors.inputFormat ?? null} hint="How a breaker should write an input, with an example.">
-              {(p) => <Input {...p} value={d.inputFormat} onChange={(e) => set({ inputFormat: e.target.value })} placeholder="Comma-separated integers, for example 3,1,2" />}
+            <Field
+              label="Input format"
+              error={errors.inputFormat ?? null}
+              hint="How a breaker should write an input, with an example."
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  value={d.inputFormat}
+                  onChange={(e) => set({ inputFormat: e.target.value })}
+                  placeholder="Comma-separated integers, for example 3,1,2"
+                />
+              )}
             </Field>
           </section>
         )}
@@ -375,14 +495,24 @@ export default function Wizard() {
               <dd>{d.title}</dd>
             </dl>
             <CodeViewer code={d.check} filename="check.gno" maxHeight={320} />
-            {address && <CodeViewer code={claimFile(d, net.registry, address)} filename="claim.gno (generated)" maxHeight={320} />}
+            {address && (
+              <CodeViewer
+                code={claimFile(d, net.registry, address)}
+                filename="claim.gno (generated)"
+                maxHeight={320}
+              />
+            )}
             {Object.keys(errors).length > 0 && (
               <p role="alert" className="text-sm text-broken-ink">
                 Some earlier steps need attention: {Object.values(errors)[0]}
               </p>
             )}
             {address ? (
-              <Button size="lg" disabled={Object.keys(errors).length > 0 || claimId > 0} onClick={() => setConfirm("deploy")}>
+              <Button
+                size="lg"
+                disabled={Object.keys(errors).length > 0 || claimId > 0}
+                onClick={() => setConfirm("deploy")}
+              >
                 <GageIcon size={18} /> Deploy the claim
               </Button>
             ) : (
@@ -426,7 +556,10 @@ export default function Wizard() {
                     input={tryInput}
                     onInput={setTryInput}
                     onOutcome={(o) => {
-                      if (o?.kind === "result") setTries((t) => (o.result.broken ? { ...t, broke: true } : { ...t, held: true }));
+                      if (o?.kind === "result")
+                        setTries((t) =>
+                          o.result.broken ? { ...t, broke: true } : { ...t, held: true },
+                        );
                     }}
                   />
                 </div>
@@ -440,7 +573,12 @@ export default function Wizard() {
                       : "○ No breaking input found so far (that is what you want)"}
                   </li>
                 </ul>
-                <a href={gnowebUrl(net, pending.data.path, "$source")} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-text">
+                <a
+                  href={gnowebUrl(net, pending.data.path, "$source")}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-text"
+                >
                   See the deployed source on gnoweb <ExternalLink size={12} aria-hidden="true" />
                 </a>
               </>
@@ -460,15 +598,43 @@ export default function Wizard() {
               </p>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Field label="Stake in GNOT" error={amountErr} hint={bal.data !== undefined ? `Balance: ${formatGnot(bal.data)} GNOT` : undefined}>
-                {(p) => <Input {...p} inputMode="decimal" value={amountText} onChange={(e) => setAmountText(e.target.value)} placeholder="10" className="tnum" />}
+              <Field
+                label="Stake in GNOT"
+                error={amountErr}
+                hint={bal.data !== undefined ? `Balance: ${formatGnot(bal.data)} GNOT` : undefined}
+              >
+                {(p) => (
+                  <Input
+                    {...p}
+                    inputMode="decimal"
+                    value={amountText}
+                    onChange={(e) => setAmountText(e.target.value)}
+                    placeholder="10"
+                    className="tnum"
+                  />
+                )}
               </Field>
               <Field
                 label="Open for how many blocks?"
                 error={blocksErr}
-                hint={!blocksErr && blocks > 0 ? <BlockSpan blocks={blocks} /> : `Between ${minDur} and ${formatInt(maxDur)}.`}
+                hint={
+                  !blocksErr && blocks > 0 ? (
+                    <BlockSpan blocks={blocks} />
+                  ) : (
+                    `Between ${minDur} and ${formatInt(maxDur)}.`
+                  )
+                }
               >
-                {(p) => <Input {...p} inputMode="numeric" value={blocksText} onChange={(e) => setBlocksText(e.target.value)} placeholder="100000" className="tnum" />}
+                {(p) => (
+                  <Input
+                    {...p}
+                    inputMode="numeric"
+                    value={blocksText}
+                    onChange={(e) => setBlocksText(e.target.value)}
+                    placeholder="100000"
+                    className="tnum"
+                  />
+                )}
               </Field>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -477,7 +643,14 @@ export default function Wizard() {
                 ["1 week", 604800],
                 ["30 days", 2592000],
               ].map(([label, secs]) => (
-                <button key={label} type="button" className={buttonClass("secondary", "sm")} onClick={() => setBlocksText(String(Math.round((secs as number) / net.blockSeconds)))}>
+                <button
+                  key={label}
+                  type="button"
+                  className={buttonClass("secondary", "sm")}
+                  onClick={() =>
+                    setBlocksText(String(Math.round((secs as number) / net.blockSeconds)))
+                  }
+                >
                   {label}
                 </button>
               ))}
@@ -485,22 +658,33 @@ export default function Wizard() {
             <div className="rounded-lg border border-border bg-surface-1 p-5">
               <p className="text-xs uppercase tracking-wide text-muted">Standing this can earn</p>
               <p className="tnum mt-1 text-3xl font-medium">
-                {amount !== null && !amountErr && !blocksErr && blocks > 0 ? formatInt(standingFor(amount, blocks)) : "–"}
+                {amount !== null && !amountErr && !blocksErr && blocks > 0
+                  ? formatInt(standingFor(amount, blocks))
+                  : "–"}
               </p>
               <p className="mt-1 text-sm text-muted">
                 GNOT at stake multiplied by blocks held, counted only if the claim reaches its
                 expiry unbroken.{" "}
-                <Link href="/docs/standing" target="_blank" className="text-ember-ink hover:underline">
+                <Link
+                  href="/docs/standing"
+                  target="_blank"
+                  className="text-ember-ink hover:underline"
+                >
                   The formula
                 </Link>
               </p>
             </div>
             {address !== pending.data.author ? (
               <p role="alert" className="text-sm text-broken-ink">
-                Only the author named in the claim ({pending.data.author}) can stake. {address ? "You are connected with another account." : "Connect that account."}
+                Only the author named in the claim ({pending.data.author}) can stake.{" "}
+                {address ? "You are connected with another account." : "Connect that account."}
               </p>
             ) : (
-              <Button size="lg" disabled={amount === null || !!amountErr || !!blocksErr || !(blocks > 0)} onClick={() => setConfirm("stake")}>
+              <Button
+                size="lg"
+                disabled={amount === null || !!amountErr || !!blocksErr || !(blocks > 0)}
+                onClick={() => setConfirm("stake")}
+              >
                 <SealIcon size={18} /> Stake and open the claim
               </Button>
             )}
@@ -508,7 +692,11 @@ export default function Wizard() {
         )}
 
         <div className="mt-10 flex items-center justify-between border-t border-border pt-5">
-          <Button variant="ghost" disabled={step === 0 || (claimId > 0 && step <= 5)} onClick={() => setStep(step - 1)}>
+          <Button
+            variant="ghost"
+            disabled={step === 0 || (claimId > 0 && step <= 5)}
+            onClick={() => setStep(step - 1)}
+          >
             Back
           </Button>
           {step < 6 && step !== 4 && (
@@ -534,7 +722,10 @@ export default function Wizard() {
         onConfirm={async () => {
           await deploy({ name: d.name, path, files: packageFiles(d, net.registry, address!) });
           const id = await registry.claimIdByPath(net, path);
-          if (!id) throw new Error("The package deployed, but it did not register a claim. Check that claim.gno was not changed.");
+          if (!id)
+            throw new Error(
+              "The package deployed, but it did not register a claim. Check that claim.gno was not changed.",
+            );
           localStorage.removeItem(DRAFT_KEY);
           setClaimId(id);
           setStep(5);
@@ -562,7 +753,11 @@ export default function Wizard() {
           // a block or two after this read, so a small margin keeps the claim
           // open for at least the number of blocks asked for.
           const h = (await registry.stats(net)).height;
-          await call({ func: "Stake", args: [String(claimId), String(h + blocks + EXPIRY_MARGIN)], send: amount! });
+          await call({
+            func: "Stake",
+            args: [String(claimId), String(h + blocks + EXPIRY_MARGIN)],
+            send: amount!,
+          });
           await pending.refetch();
           setDone(true);
         }}
@@ -594,30 +789,56 @@ function AskTarget({ target }: { target: string }) {
       </label>
       <p className="mt-0.5 text-xs text-muted">
         Evaluate an expression inside <span className="tnum">{target}</span> as a free query, for
-        example <span className="tnum">Sort([]int64{"{"}3, 1, 2{"}"})</span>.
+        example{" "}
+        <span className="tnum">
+          Sort([]int64{"{"}3, 1, 2{"}"})
+        </span>
+        .
       </p>
       <div className="mt-2 flex gap-2">
-        <Input id="ask" value={expr} onChange={(e) => setExpr(e.target.value)} className="tnum" spellCheck={false} placeholder="Function(args)" />
+        <Input
+          id="ask"
+          value={expr}
+          onChange={(e) => setExpr(e.target.value)}
+          className="tnum"
+          spellCheck={false}
+          placeholder="Function(args)"
+        />
         <Button type="submit" variant="secondary" loading={q.isFetching}>
           Run
         </Button>
       </div>
       <div aria-live="polite">
         {q.data !== undefined && !q.isFetching && (
-          <pre className="tnum mt-3 overflow-x-auto rounded-md border border-border bg-bg p-3 text-xs" tabIndex={0}>
+          <pre
+            className="tnum mt-3 overflow-x-auto rounded-md border border-border bg-bg p-3 text-xs"
+            tabIndex={0}
+          >
             {q.data || "(no result)"}
           </pre>
         )}
         {q.isError && !q.isFetching && (
-          <p className="mt-3 text-sm text-broken-ink">{q.error instanceof RpcError ? q.error.message : "The query failed."}</p>
+          <p className="mt-3 text-sm text-broken-ink">
+            {q.error instanceof RpcError ? q.error.message : "The query failed."}
+          </p>
         )}
       </div>
     </form>
   );
 }
 
-function Success({ id, title, pot, onAgain }: { id: number; title: string; pot: number; onAgain(): void }) {
-  const url = typeof window !== "undefined" ? `${window.location.origin}/claims/${id}` : `/claims/${id}`;
+function Success({
+  id,
+  title,
+  pot,
+  onAgain,
+}: {
+  id: number;
+  title: string;
+  pot: number;
+  onAgain(): void;
+}) {
+  const url = `${useOrigin()}/claims/${id}`;
   return (
     <div className="mx-auto max-w-2xl py-6">
       <div className="staked rounded-lg border border-border bg-surface-1 p-8 text-center">
@@ -642,7 +863,9 @@ function Success({ id, title, pot, onAgain }: { id: number; title: string; pot: 
           <CopyButton text={url} label="Copy link" />
         </div>
         <h2 className="mt-6 font-semibold">Put the badge in your README</h2>
-        <p className="mb-4 mt-1 text-sm text-muted">It updates itself from the chain as the pot and state change.</p>
+        <p className="mb-4 mt-1 text-sm text-muted">
+          It updates itself from the chain as the pot and state change.
+        </p>
         <BadgeSnippet id={id} />
       </section>
     </div>

@@ -26,10 +26,24 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             : s === "pending"
               ? "Not staked yet"
               : `${formatGnot(c.pot)} GNOT at stake`,
-      bigColor: s === "broken" ? "#F2445E" : s === "held" ? "#3DDC97" : s === "pending" ? "#8A94A3" : "#FF7A3D",
-      footer: s === "open" || s === "expiring" ? "Find an input that breaks it and the chain pays you." : "Stake on your code. The chain pays whoever breaks it.",
+      bigColor:
+        s === "broken"
+          ? "#F2445E"
+          : s === "held"
+            ? "#3DDC97"
+            : s === "pending"
+              ? "#8A94A3"
+              : "#FF7A3D",
+      footer:
+        s === "open" || s === "expiring"
+          ? "Find an input that breaks it and the chain pays you."
+          : "Stake on your code. The chain pays whoever breaks it.",
     });
   } catch {
-    return ogImage({ eyebrow: `Claim #${id}`, title: "A claim with a stake behind it", footer: "Stake on your code. The chain pays whoever breaks it." });
+    return ogImage({
+      eyebrow: `Claim #${id}`,
+      title: "A claim with a stake behind it",
+      footer: "Stake on your code. The chain pays whoever breaks it.",
+    });
   }
 }

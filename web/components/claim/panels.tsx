@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { CommitLockIcon, EmberIcon } from "@/components/brand/icons";
 import { BreakRow } from "@/components/layout/break-tray";
 import { Amount, CopyButton } from "@/components/ui/basics";
@@ -20,13 +20,7 @@ import { TryConsole, type TryOutcome } from "./try-console";
 const live = (c: Claim) => (c.state === "open" || c.state === "expiring") && c.height < c.expiry;
 
 /** Try an input for free; if it breaks the claim, commit to it. */
-export function BreakPanel({
-  claim,
-  onBroke,
-}: {
-  claim: Claim;
-  onBroke(payout: number): void;
-}) {
+export function BreakPanel({ claim, onBroke }: { claim: Claim; onBroke(payout: number): void }) {
   const params = useProtocol();
   const { commit } = useBreakActions();
   const { items, height } = usePendingBreaks();
@@ -36,7 +30,9 @@ export function BreakPanel({
   const [confirm, setConfirm] = useState(false);
 
   const mine = items.filter(
-    (i) => i.receipt.claimId === claim.id && (i.phase === "waiting" || i.phase === "ready" || i.phase === "unconfirmed"),
+    (i) =>
+      i.receipt.claimId === claim.id &&
+      (i.phase === "waiting" || i.phase === "ready" || i.phase === "unconfirmed"),
   );
   const breaks = outcome?.kind === "result" && outcome.result.broken && outcome.input === input;
   const delay = params.data?.revealDelay ?? 2;
@@ -71,8 +67,13 @@ export function BreakPanel({
       )}
       {!live(claim) && claim.state !== "pending" && (
         <p className="mt-2 border-t border-border pt-4 text-xs text-muted">
-          This claim is {claim.state === "broken" ? "already broken" : claim.state === "held" ? "settled" : "past its expiry"}, so there
-          is no pot to win. You can still run inputs against it.
+          This claim is{" "}
+          {claim.state === "broken"
+            ? "already broken"
+            : claim.state === "held"
+              ? "settled"
+              : "past its expiry"}
+          , so there is no pot to win. You can still run inputs against it.
         </p>
       )}
 
@@ -81,7 +82,12 @@ export function BreakPanel({
           <h3 className="text-sm font-medium">Your commits on this claim</h3>
           <ul className="mt-2 space-y-2.5">
             {mine.map((i) => (
-              <BreakRow key={i.receipt.hash} item={i} height={height} onRevealed={(r) => r.broke && onBroke(r.payout)} />
+              <BreakRow
+                key={i.receipt.hash}
+                item={i}
+                height={height}
+                onRevealed={(r) => r.broke && onBroke(r.payout)}
+              />
             ))}
           </ul>
         </div>
@@ -152,10 +158,22 @@ export function BackPanel({ claim, onStaked }: { claim: Claim; onStaked(): void 
       >
         <Field label="Amount in GNOT" error={error} className="flex-1">
           {(p) => (
-            <Input {...p} inputMode="decimal" placeholder={formatGnot(min)} value={text} onChange={(e) => setText(e.target.value)} className="tnum" />
+            <Input
+              {...p}
+              inputMode="decimal"
+              placeholder={formatGnot(min)}
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              className="tnum"
+            />
           )}
         </Field>
-        <Button type="submit" variant="secondary" className="mt-[1.625rem]" disabled={amount === null || !!error}>
+        <Button
+          type="submit"
+          variant="secondary"
+          className="mt-[1.625rem]"
+          disabled={amount === null || !!error}
+        >
           <EmberIcon size={16} /> Back
         </Button>
       </form>
@@ -171,8 +189,9 @@ export function BackPanel({ claim, onStaked }: { claim: Claim; onStaked(): void 
           risk: "If anyone breaks the claim before then, the whole pot, including your stake, goes to them.",
           undo: (
             <>
-              No. It stays locked until the claim expires (<BlockSpan blocks={claim.expiry - claim.height} />) or is
-              broken. The author can move the expiry later, never earlier.
+              No. It stays locked until the claim expires (
+              <BlockSpan blocks={claim.expiry - claim.height} />) or is broken. The author can move
+              the expiry later, never earlier.
             </>
           ),
         }}
@@ -201,8 +220,14 @@ export function LifecyclePanel({
   const [confirm, setConfirm] = useState<"settle" | "extend" | null>(null);
   const [blocks, setBlocks] = useState("");
   const isAuthor = address === claim.author;
-  const settleable = (claim.state === "open" || claim.state === "expiring") && claim.height >= claim.settleableAt && claim.settleableAt > 0;
-  const waiting = (claim.state === "open" || claim.state === "expiring") && claim.height >= claim.expiry && !settleable;
+  const settleable =
+    (claim.state === "open" || claim.state === "expiring") &&
+    claim.height >= claim.settleableAt &&
+    claim.settleableAt > 0;
+  const waiting =
+    (claim.state === "open" || claim.state === "expiring") &&
+    claim.height >= claim.expiry &&
+    !settleable;
   const extra = Number(blocks);
   const extendOk = Number.isInteger(extra) && extra > 0 && extra <= (params.data?.maxDuration ?? 0);
 
@@ -216,7 +241,10 @@ export function LifecyclePanel({
             : "The author registered this claim but has not put GNOT behind it. It cannot be broken for money until they do."}
         </p>
         {isAuthor && (
-          <Link href={`/new?resume=${claim.id}`} className="mt-4 inline-block text-sm font-medium text-ember-ink hover:underline">
+          <Link
+            href={`/new?resume=${claim.id}`}
+            className="mt-4 inline-block text-sm font-medium text-ember-ink hover:underline"
+          >
             Continue to stake
           </Link>
         )}
@@ -261,10 +289,28 @@ export function LifecyclePanel({
             You are the author. You can keep the claim open longer, never shorter.
           </p>
           <div className="flex items-end gap-2">
-            <Field label="Extra blocks" className="flex-1" hint={extendOk ? <BlockSpan blocks={extra} /> : undefined}>
-              {(p) => <Input {...p} inputMode="numeric" value={blocks} onChange={(e) => setBlocks(e.target.value)} className="tnum" placeholder="10000" />}
+            <Field
+              label="Extra blocks"
+              className="flex-1"
+              hint={extendOk ? <BlockSpan blocks={extra} /> : undefined}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  inputMode="numeric"
+                  value={blocks}
+                  onChange={(e) => setBlocks(e.target.value)}
+                  className="tnum"
+                  placeholder="10000"
+                />
+              )}
             </Field>
-            <Button type="submit" variant="secondary" disabled={!extendOk} className={extendOk ? "mb-6" : ""}>
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={!extendOk}
+              className={extendOk ? "mb-6" : ""}
+            >
               Extend
             </Button>
           </div>
@@ -301,7 +347,10 @@ export function LifecyclePanel({
           undo: "No. An expiry can only move later.",
         }}
         onConfirm={async () => {
-          await call({ func: "ExtendExpiry", args: [String(claim.id), String(claim.expiry + extra)] });
+          await call({
+            func: "ExtendExpiry",
+            args: [String(claim.id), String(claim.expiry + extra)],
+          });
           setBlocks("");
           onStaked();
         }}
@@ -310,8 +359,19 @@ export function LifecyclePanel({
   );
 }
 
-export function badgeUrls(id: number) {
-  const site = (process.env.NEXT_PUBLIC_SITE_URL || (typeof window !== "undefined" ? window.location.origin : "")).replace(/\/$/, "");
+const noSubscribe = () => () => {};
+
+/** The site's public origin: the configured URL, or this page's own origin. */
+export function useOrigin(): string {
+  const here = useSyncExternalStore(
+    noSubscribe,
+    () => window.location.origin,
+    () => "",
+  );
+  return (process.env.NEXT_PUBLIC_SITE_URL || here).replace(/\/$/, "");
+}
+
+export function badgeUrls(site: string, id: number) {
   const svg = `${site}/badge/${id}/svg`;
   const page = `${site}/claims/${id}`;
   return {
@@ -323,7 +383,7 @@ export function badgeUrls(id: number) {
 }
 
 export function BadgeSnippet({ id, compact }: { id: number; compact?: boolean }) {
-  const u = badgeUrls(id);
+  const u = badgeUrls(useOrigin(), id);
   const rows: [string, string][] = compact
     ? [["Markdown", u.markdown]]
     : [
@@ -334,7 +394,13 @@ export function BadgeSnippet({ id, compact }: { id: number; compact?: boolean })
   return (
     <div className="space-y-3">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={`/badge/${id}/svg`} alt={`Gage badge for claim #${id}`} height={20} className="h-5" />
+      <img
+        src={`/badge/${id}/svg`}
+        alt={`Gage badge for claim #${id}`}
+        width={160}
+        height={20}
+        className="h-5 w-auto"
+      />
       {rows.map(([label, value]) => (
         <div key={label}>
           <p className="text-xs text-muted">{label}</p>

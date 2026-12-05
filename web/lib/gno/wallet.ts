@@ -49,13 +49,17 @@ export function explainTxError(log: string): string {
     const m = panic[1]!.trim().replace(/\.$/, "");
     return m.charAt(0).toUpperCase() + m.slice(1) + ".";
   }
-  if (/insufficient (funds|coins)/i.test(log)) return "Your account does not have enough GNOT for this.";
+  if (/insufficient (funds|coins)/i.test(log))
+    return "Your account does not have enough GNOT for this.";
   if (/out of gas/i.test(log)) return "The transaction ran out of gas. Nothing was changed.";
   if (/unauthorized|namespace/i.test(log))
     return "This account is not allowed to deploy to that package path. Use a path under your own address.";
-  if (/already exists/i.test(log)) return "A package already exists at that path. Pick another name.";
+  if (/already exists/i.test(log))
+    return "A package already exists at that path. Pick another name.";
   const line = log.split("\n").find((l) => l.trim()) ?? "";
-  return line ? `The chain rejected the transaction: ${line.trim().slice(0, 200)}` : "The chain rejected the transaction.";
+  return line
+    ? `The chain rejected the transaction: ${line.trim().slice(0, 200)}`
+    : "The chain rejected the transaction.";
 }
 
 // ---- Adena ----

@@ -31,7 +31,15 @@ function contrast(a: string, b: string): number {
 
 // [foreground, background] pairs the UI actually uses for text.
 const surfaces = ["bg", "surface-1", "surface-2"];
-const inks = ["text", "text-muted", "ember-ink", "held-ink", "broken-ink", "expiring-ink", "gold-ink"];
+const inks = [
+  "text",
+  "text-muted",
+  "ember-ink",
+  "held-ink",
+  "broken-ink",
+  "expiring-ink",
+  "gold-ink",
+];
 const fills = ["ember", "held", "broken", "expiring", "gold"];
 
 describe.each([

@@ -16,8 +16,16 @@ const theme = EditorView.theme({
     overflow: "hidden",
   },
   "&.cm-focused": { outline: "2px solid var(--ember)", outlineOffset: "1px" },
-  ".cm-content": { fontFamily: "var(--font-mono)", lineHeight: "1.5rem", caretColor: "var(--ember)" },
-  ".cm-gutters": { backgroundColor: "var(--surface-1)", color: "var(--text-muted)", border: "none" },
+  ".cm-content": {
+    fontFamily: "var(--font-mono)",
+    lineHeight: "1.5rem",
+    caretColor: "var(--ember)",
+  },
+  ".cm-gutters": {
+    backgroundColor: "var(--surface-1)",
+    color: "var(--text-muted)",
+    border: "none",
+  },
   ".cm-activeLine": { backgroundColor: "color-mix(in srgb, var(--surface-2) 70%, transparent)" },
   ".cm-activeLineGutter": { backgroundColor: "transparent", color: "var(--text)" },
   ".cm-selectionBackground, &.cm-focused .cm-selectionBackground": {
@@ -53,7 +61,11 @@ export default function CodeEditorInner({
       height={height}
       theme={theme}
       aria-label={label}
-      extensions={[go(), syntaxHighlighting(highlight), EditorView.contentAttributes.of({ "aria-label": label })]}
+      extensions={[
+        go(),
+        syntaxHighlighting(highlight),
+        EditorView.contentAttributes.of({ "aria-label": label }),
+      ]}
       basicSetup={{ foldGutter: false, highlightActiveLineGutter: true, tabSize: 4 }}
     />
   );

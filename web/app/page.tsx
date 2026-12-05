@@ -135,7 +135,10 @@ export default function Home() {
 
       <section aria-label="Who Gage is for" className="grid gap-6 md:grid-cols-3">
         {audiences.map((a) => (
-          <div key={a.title} className="flex flex-col rounded-lg border border-border bg-surface-1 p-6">
+          <div
+            key={a.title}
+            className="flex flex-col rounded-lg border border-border bg-surface-1 p-6"
+          >
             <h2 className="text-lg font-semibold">{a.title}</h2>
             <p className="mt-2 flex-1 text-muted">{a.body}</p>
             <Link

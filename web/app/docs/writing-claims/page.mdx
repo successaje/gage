@@ -248,7 +248,7 @@ happened. It works that out by a different route and compares.
 ## Panics
 
 By default a panic inside the check, or inside the pure code it calls, counts
-as a break, as in Go fuzzing. If the code under test is *documented* to panic
+as a break, as in Go fuzzing. If the code under test is _documented_ to panic
 on some inputs, either filter those inputs out in the check, or opt out for
 the whole claim:
 
@@ -259,9 +259,9 @@ pg.NewClaim(check, meta, pg.PanicsPass)
 The opt-out is recorded and shown on the claim. Expect readers to ask why.
 
 <Callout type="warn">
-Two failures are never breaks, because the chain aborts the transaction
-instead: running out of gas, and a panic raised inside another realm that
-your check calls. Claims about pure packages are not affected by the second.
+  Two failures are never breaks, because the chain aborts the transaction instead: running out of
+  gas, and a panic raised inside another realm that your check calls. Claims about pure packages are
+  not affected by the second.
 </Callout>
 
 ## Before you stake

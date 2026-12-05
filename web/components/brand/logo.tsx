@@ -27,7 +27,9 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
 
 export function Wordmark({ className }: { className?: string }) {
   return (
-    <span className={cn("display text-[1.375rem] leading-none tracking-tight", className)}>Gage</span>
+    <span className={cn("display text-[1.375rem] leading-none tracking-tight", className)}>
+      Gage
+    </span>
   );
 }
 

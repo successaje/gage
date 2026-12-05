@@ -4,6 +4,7 @@ import { GeistMono } from "geist/font/mono";
 import "@/styles/globals.css";
 import { Footer } from "@/components/layout/footer";
 import { Header } from "@/components/layout/header";
+import { InlineScript } from "@/components/layout/inline-script";
 import { themeScript } from "@/lib/theme-script";
 import { Providers } from "./providers";
 
@@ -34,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <InlineScript html={themeScript} />
       </head>
       <body>
         <Providers>

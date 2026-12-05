@@ -286,13 +286,23 @@ export function Pagination({
     "grid size-9 place-items-center rounded-md border border-border-strong text-muted hover:text-text disabled:opacity-40 pointer-coarse:size-11";
   return (
     <nav aria-label="Pagination" className="flex items-center justify-center gap-3 pt-6">
-      <button className={btn} disabled={page <= 1} onClick={() => onChange(page - 1)} aria-label="Previous page">
+      <button
+        className={btn}
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+        aria-label="Previous page"
+      >
         <ChevronLeft size={16} aria-hidden="true" />
       </button>
       <span className="tnum text-sm text-muted" aria-live="polite">
         Page {page} of {pages}
       </span>
-      <button className={btn} disabled={page >= pages} onClick={() => onChange(page + 1)} aria-label="Next page">
+      <button
+        className={btn}
+        disabled={page >= pages}
+        onClick={() => onChange(page + 1)}
+        aria-label="Next page"
+      >
         <ChevronRight size={16} aria-hidden="true" />
       </button>
     </nav>
@@ -325,7 +335,10 @@ export function TimelineItem({
   return (
     <li className="relative">
       <span
-        className={cn("absolute -left-[1.8125rem] top-1.5 size-2.5 rounded-full ring-4 ring-bg", dot)}
+        className={cn(
+          "absolute -left-[1.8125rem] top-1.5 size-2.5 rounded-full ring-4 ring-bg",
+          dot,
+        )}
         aria-hidden="true"
       />
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">

@@ -3,7 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useMemo } from "react";
-import { AddressChip, Amount, Badge, EmptyState, Skeleton, StatePill, Table } from "@/components/ui/basics";
+import {
+  AddressChip,
+  Amount,
+  Badge,
+  EmptyState,
+  Skeleton,
+  StatePill,
+  Table,
+} from "@/components/ui/basics";
 import { cleanTitle, isExample } from "@/components/claim/claim-card";
 import { BlockSpan } from "@/components/ui/block-countdown";
 import { ChainError, PageHeader } from "@/components/ui/states";
@@ -17,7 +25,12 @@ const TABS: Tab[] = ["standing", "breakers", "held", "pots"];
 
 function Rank({ n }: { n: number }) {
   return (
-    <span className={cn("tnum inline-grid size-7 place-items-center rounded-full text-sm", n <= 3 ? "border border-gold-ink/50 font-semibold text-gold-ink" : "text-muted")}>
+    <span
+      className={cn(
+        "tnum inline-grid size-7 place-items-center rounded-full text-sm",
+        n <= 3 ? "border border-gold-ink/50 font-semibold text-gold-ink" : "text-muted",
+      )}
+    >
       {n}
     </span>
   );
@@ -33,11 +46,19 @@ export function Hall() {
   const claims = useClaims("");
 
   const held = useMemo(
-    () => (claims.data ?? []).filter((c) => c.state === "held").sort((a, b) => b.expiry - b.openedHeight - (a.expiry - a.openedHeight)).slice(0, 50),
+    () =>
+      (claims.data ?? [])
+        .filter((c) => c.state === "held")
+        .sort((a, b) => b.expiry - b.openedHeight - (a.expiry - a.openedHeight))
+        .slice(0, 50),
     [claims.data],
   );
   const pots = useMemo(
-    () => (claims.data ?? []).filter((c) => c.pot + c.payout > 0).sort((a, b) => b.pot + b.payout - (a.pot + a.payout)).slice(0, 50),
+    () =>
+      (claims.data ?? [])
+        .filter((c) => c.pot + c.payout > 0)
+        .sort((a, b) => b.pot + b.payout - (a.pot + a.payout))
+        .slice(0, 50),
     [claims.data],
   );
   const ranked = (authors.data ?? []).filter((a) => a.standing > 0);
@@ -50,12 +71,17 @@ export function Hall() {
         is computed by the registry realm.
       </PageHeader>
       {err ? (
-        <ChainError error={err} retry={() => void Promise.all([authors.refetch(), breakers.refetch(), claims.refetch()])} />
+        <ChainError
+          error={err}
+          retry={() => void Promise.all([authors.refetch(), breakers.refetch(), claims.refetch()])}
+        />
       ) : (
         <Tabs<Tab>
           label="Leaderboards"
           value={tab}
-          onChange={(v) => router.replace(v === "standing" ? pathname : `${pathname}?tab=${v}`, { scroll: false })}
+          onChange={(v) =>
+            router.replace(v === "standing" ? pathname : `${pathname}?tab=${v}`, { scroll: false })
+          }
           tabs={[
             { value: "standing", label: "Standing" },
             { value: "breakers", label: "Breakers" },
@@ -72,7 +98,16 @@ export function Hall() {
                 puts its author at the top of this list.
               </EmptyState>
             ) : (
-              <Table caption="Authors by Standing" head={[{ label: "Rank" }, { label: "Author" }, { label: "Standing", align: "right" }, { label: "Held", align: "right" }, { label: "Broken", align: "right" }]}>
+              <Table
+                caption="Authors by Standing"
+                head={[
+                  { label: "Rank" },
+                  { label: "Author" },
+                  { label: "Standing", align: "right" },
+                  { label: "Held", align: "right" },
+                  { label: "Broken", align: "right" },
+                ]}
+              >
                 {ranked.map((a, i) => (
                   <tr key={a.address}>
                     <td>
@@ -81,7 +116,9 @@ export function Hall() {
                     <td>
                       <AddressChip address={a.address} />
                     </td>
-                    <td className={cn("tnum text-right", i < 3 && "text-gold-ink")}>{formatInt(a.standing)}</td>
+                    <td className={cn("tnum text-right", i < 3 && "text-gold-ink")}>
+                      {formatInt(a.standing)}
+                    </td>
                     <td className="tnum text-right text-muted">{a.held}</td>
                     <td className="tnum text-right text-muted">{a.broken}</td>
                   </tr>
@@ -93,11 +130,29 @@ export function Hall() {
             {!breakers.data ? (
               <Skeleton className="h-64 w-full" />
             ) : breakers.data.length === 0 ? (
-              <EmptyState title="No claim has been broken yet" action={<Link href="/claims?state=open&sort=stake" className="text-sm font-medium text-ember-ink hover:underline">See what is open</Link>}>
+              <EmptyState
+                title="No claim has been broken yet"
+                action={
+                  <Link
+                    href="/claims?state=open&sort=stake"
+                    className="text-sm font-medium text-ember-ink hover:underline"
+                  >
+                    See what is open
+                  </Link>
+                }
+              >
                 The first person to reveal a breaking input appears here.
               </EmptyState>
             ) : (
-              <Table caption="Breakers by GNOT earned" head={[{ label: "Rank" }, { label: "Breaker" }, { label: "Claims broken", align: "right" }, { label: "Earned", align: "right" }]}>
+              <Table
+                caption="Breakers by GNOT earned"
+                head={[
+                  { label: "Rank" },
+                  { label: "Breaker" },
+                  { label: "Claims broken", align: "right" },
+                  { label: "Earned", align: "right" },
+                ]}
+              >
                 {breakers.data.map((b, i) => (
                   <tr key={b.address}>
                     <td>
@@ -121,7 +176,16 @@ export function Hall() {
             ) : held.length === 0 ? (
               <EmptyState title="No claim has been held to its expiry yet" />
             ) : (
-              <Table caption="Longest-held claims" head={[{ label: "Rank" }, { label: "Claim" }, { label: "Held for", align: "right" }, { label: "Standing", align: "right" }, { label: "Author" }]}>
+              <Table
+                caption="Longest-held claims"
+                head={[
+                  { label: "Rank" },
+                  { label: "Claim" },
+                  { label: "Held for", align: "right" },
+                  { label: "Standing", align: "right" },
+                  { label: "Author" },
+                ]}
+              >
                 {held.map((c, i) => (
                   <tr key={c.id}>
                     <td>
@@ -151,7 +215,16 @@ export function Hall() {
             ) : pots.length === 0 ? (
               <EmptyState title="Nothing has been staked yet" />
             ) : (
-              <Table caption="Biggest pots" head={[{ label: "Rank" }, { label: "Claim" }, { label: "State" }, { label: "Pot", align: "right" }, { label: "Author" }]}>
+              <Table
+                caption="Biggest pots"
+                head={[
+                  { label: "Rank" },
+                  { label: "Claim" },
+                  { label: "State" },
+                  { label: "Pot", align: "right" },
+                  { label: "Author" },
+                ]}
+              >
                 {pots.map((c, i) => (
                   <tr key={c.id}>
                     <td>

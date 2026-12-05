@@ -38,19 +38,27 @@ export function LiveStrip() {
       <dl className="flex flex-wrap gap-x-12 gap-y-6">
         <div className={cell}>
           <dt className="text-xs uppercase tracking-wide text-muted">GNOT at stake</dt>
-          <dd className={num}>{s ? <Amount ugnot={s.locked} unit={false} /> : <Skeleton className="h-8 w-24" />}</dd>
+          <dd className={num}>
+            {s ? <Amount ugnot={s.locked} unit={false} /> : <Skeleton className="h-8 w-24" />}
+          </dd>
         </div>
         <div className={cell}>
           <dt className="text-xs uppercase tracking-wide text-muted">Open claims</dt>
-          <dd className={num + " tnum"}>{s ? formatInt(s.open) : <Skeleton className="h-8 w-12" />}</dd>
+          <dd className={num + " tnum"}>
+            {s ? formatInt(s.open) : <Skeleton className="h-8 w-12" />}
+          </dd>
         </div>
         <div className={cell}>
           <dt className="text-xs uppercase tracking-wide text-muted">Claims broken</dt>
-          <dd className={num + " tnum"}>{s ? formatInt(s.broken) : <Skeleton className="h-8 w-12" />}</dd>
+          <dd className={num + " tnum"}>
+            {s ? formatInt(s.broken) : <Skeleton className="h-8 w-12" />}
+          </dd>
         </div>
         <div className={cell}>
           <dt className="text-xs uppercase tracking-wide text-muted">Claims held</dt>
-          <dd className={num + " tnum"}>{s ? formatInt(s.held) : <Skeleton className="h-8 w-12" />}</dd>
+          <dd className={num + " tnum"}>
+            {s ? formatInt(s.held) : <Skeleton className="h-8 w-12" />}
+          </dd>
         </div>
       </dl>
       <p className="mt-4 text-xs text-muted">
@@ -82,7 +90,10 @@ export function FeaturedClaim() {
   }
   if (!top) {
     return (
-      <section aria-labelledby="featured" className="rounded-lg border border-dashed border-border-strong p-10 text-center">
+      <section
+        aria-labelledby="featured"
+        className="rounded-lg border border-dashed border-border-strong p-10 text-center"
+      >
         <h2 id="featured" className="display text-2xl">
           No claim is open right now
         </h2>
@@ -90,7 +101,10 @@ export function FeaturedClaim() {
           When someone stakes behind a claim, the largest one appears here with a console you can
           try inputs in.
         </p>
-        <Link href="/new" className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ember-ink hover:underline">
+        <Link
+          href="/new"
+          className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-ember-ink hover:underline"
+        >
           Throw down the first one <ArrowRight size={14} aria-hidden="true" />
         </Link>
       </section>
@@ -136,12 +150,21 @@ export function FeaturedClaim() {
               </dd>
             </div>
           </dl>
-          <Link href={`/claims/${top.id}`} className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ember-ink hover:underline">
+          <Link
+            href={`/claims/${top.id}`}
+            className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-ember-ink hover:underline"
+          >
             Read the source and break it <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
         <div className="rounded-md border border-border bg-bg p-4">
-          <TryConsole claimId={top.id} inputFormat={detail.data?.inputFormat} input={input} onInput={setInput} compact />
+          <TryConsole
+            claimId={top.id}
+            inputFormat={detail.data?.inputFormat}
+            input={input}
+            onInput={setInput}
+            compact
+          />
         </div>
       </div>
     </section>

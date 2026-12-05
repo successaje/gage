@@ -21,7 +21,11 @@ export function formatGnot(ugnot: number | bigint, decimals = 2): string {
 
 /** Exact ugnot with thousands separators, for tooltips. */
 export function formatUgnot(ugnot: number | bigint): string {
-  return BigInt(ugnot).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ugnot";
+  return (
+    BigInt(ugnot)
+      .toString()
+      .replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " ugnot"
+  );
 }
 
 /** Parses a GNOT amount typed by a user into ugnot, or null if invalid. */
@@ -34,7 +38,9 @@ export function parseGnot(text: string): number | null {
 }
 
 export function formatInt(n: number): string {
-  return Math.trunc(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return Math.trunc(n)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
 /** "2h 10m" style duration from seconds; the two largest units only. */

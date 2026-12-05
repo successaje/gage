@@ -17,7 +17,13 @@ function text(children: React.ReactNode): string {
   return "";
 }
 
-function Callout({ type = "note", children }: { type?: "note" | "warn"; children: React.ReactNode }) {
+function Callout({
+  type = "note",
+  children,
+}: {
+  type?: "note" | "warn";
+  children: React.ReactNode;
+}) {
   const warn = type === "warn";
   const Icon = warn ? AlertTriangle : Info;
   return (
@@ -25,7 +31,11 @@ function Callout({ type = "note", children }: { type?: "note" | "warn"; children
       role="note"
       className={`flex gap-3 rounded-md border bg-surface-1 p-4 ${warn ? "border-expiring-ink/40" : "border-border-strong"}`}
     >
-      <Icon size={18} className={`mt-1 shrink-0 ${warn ? "text-expiring-ink" : "text-muted"}`} aria-label={warn ? "Warning" : "Note"} />
+      <Icon
+        size={18}
+        className={`mt-1 shrink-0 ${warn ? "text-expiring-ink" : "text-muted"}`}
+        aria-label={warn ? "Warning" : "Note"}
+      />
       <div className="min-w-0 [&>*+*]:mt-2">{children}</div>
     </div>
   );
