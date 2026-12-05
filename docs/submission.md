@@ -53,8 +53,13 @@ that exist and were verified.
       claim page both 100 for performance, accessibility, best practices and
       SEO.
 
+## Verified on GitHub
+
+- [x] The CI workflow: Gno packages, CLI (gofmt, vet, tests, golangci-lint),
+      web app (lint, typecheck, tests, build) and the Playwright journey
+      against gnodev all pass on `main`.
+
 ## Not verified
 
 - [ ] `scripts/deploy-testnet.sh` end to end against Onyx (no key).
 - [ ] The Adena adapter against the real extension.
-- [ ] The CI workflow on GitHub: see the Actions tab for the first runs.

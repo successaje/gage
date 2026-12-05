@@ -47,4 +47,3 @@ first testnet deployment.
 - The Adena adapter follows Adena's documentation but has not been run
   against the extension.
 - No demo video or GIF has been recorded.
-- The CI workflow has not run on GitHub yet.
