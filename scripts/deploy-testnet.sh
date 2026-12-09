@@ -8,8 +8,9 @@
 #   gno.land/r/gage/...  ->  gno.land/r/<address>/...
 # and the example claims name that address as their Author.
 #
-# gnokey asks for the key's password for every transaction. This script never
-# reads, prints or stores a mnemonic or a password.
+# The script asks for the key's password once and hands it to gnokey for each
+# transaction. It is kept in memory only: never printed, never written to
+# disk. Set GAGE_PASSWORD to skip the prompt. No mnemonic is ever read.
 #
 #   REWRITE_ONLY=1 NAMESPACE=<g1...> scripts/deploy-testnet.sh
 # only writes the rewritten copy to a new temp directory and prints its path.
@@ -18,7 +19,8 @@ cd "$(dirname "$0")/.."
 
 REMOTE="${REMOTE:-https://rpc.onyx.testnets.gno.land:443}"
 CHAIN_ID="${CHAIN_ID:-onyx-1}"
-GAS_FEE="${GAS_FEE:-2000000ugnot}"
+# Onyx asks 1ugnot per 1000 gas; this is twice that for the gas wanted below.
+GAS_FEE="${GAS_FEE:-200000ugnot}"
 GAS_WANTED="${GAS_WANTED:-100000000}"
 DEV_ADDR="g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5" # Author in the local examples
 
@@ -72,10 +74,16 @@ if [ "${REWRITE_ONLY:-}" = "1" ]; then
   exit 0
 fi
 
+if [ -z "${GAGE_PASSWORD+x}" ]; then
+  read -rs -p "Password for key '$KEY' (asked once): " GAGE_PASSWORD
+  echo
+fi
+
 for d in "${DIRS[@]}"; do
   path="$(sed -n -E 's/^module = "(.*)"$/\1/p' "$OUT/$d/gnomod.toml")"
   echo "Deploying $path"
-  gnokey maketx addpkg \
+  printf '%s\n' "$GAGE_PASSWORD" | gnokey maketx addpkg \
+    -insecure-password-stdin \
     -pkgpath "$path" -pkgdir "$OUT/$d" \
     -gas-fee "$GAS_FEE" -gas-wanted "$GAS_WANTED" \
     -broadcast -chainid "$CHAIN_ID" -remote "$REMOTE" \

@@ -7,6 +7,10 @@
 
 <p align="center"><strong>Stake on your code. The chain pays whoever breaks it.</strong></p>
 
+"This code is tested" is a sentence anyone can write. It costs nothing to say,
+nothing if it turns out to be wrong, and the person who finds the bug is
+usually paid late, after an argument, or not at all.
+
 Gage lets a Gno developer back a claim about their code with GNOT. Anyone who
 finds an input that breaks the claim is paid automatically by the chain: no
 judge, no committee, no appeal.
