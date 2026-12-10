@@ -28,7 +28,7 @@ challenge: I stand behind this, and anyone may try me.
 
 <!-- demo GIF: docs/assets/break.gif (recorded after first testnet deploy) -->
 
-> **Status:** working on a local chain, not deployed to a public network yet.
+> **Status:** live on the Onyx testnet (see [Deployments](#deployments)).
 > Not audited. See [docs/submission.md](docs/submission.md) for exactly what
 > has been verified.
 
@@ -190,7 +190,7 @@ vulnerability, is in [SECURITY.md](SECURITY.md).
 
 | Network | Registry | gnoweb |
 |---|---|---|
-| Onyx testnet (`onyx-1`) | not deployed yet | |
+| Onyx testnet (`onyx-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage` | [open](https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) |
 | Mainnet (`gnoland-1`) | not deployed; waits for GNOT transfers to be enabled | |
 
 Example claims deployed by the maintainers are titled "Example: ...".

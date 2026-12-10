@@ -38,7 +38,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     chainId: "onyx-1",
     rpc: "https://rpc.onyx.testnets.gno.land:443",
     gnoweb: "https://onyx.testnets.gno.land",
-    registry: process.env.NEXT_PUBLIC_REGISTRY_ONYX || "",
+    registry: process.env.NEXT_PUBLIC_REGISTRY_ONYX || "gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage",
     blockSeconds: 5,
     testnet: true,
     enabled: true,

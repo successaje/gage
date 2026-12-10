@@ -5,11 +5,12 @@ that exist and were verified.
 
 ## Required
 
-- [ ] **Live testnet deployment.** Not deployed yet. Needs a funded Onyx key
-      (`make deploy-testnet KEY=...`).
-  - Registry: _not deployed yet_
-  - Interface package: _not deployed yet_
-  - Example claims: _not deployed yet_
+- [x] **Live testnet deployment.** Deployed to Onyx (`onyx-1`) on 2026-12-10
+      with `make deploy-testnet`, under the deployer's address as namespace.
+  - Registry: `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`
+    ([gnoweb](https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage))
+  - Interface package: `gno.land/p/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`
+  - Example claims: five, under `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/examples/`, all registered
   - A claim broken on chain by the demo: _not yet_
 - [x] **Public repository.** https://github.com/successaje/gage (Apache-2.0).
 - [x] **Genuine Gno component.** The registry realm, the claim interface
@@ -61,5 +62,4 @@ that exist and were verified.
 
 ## Not verified
 
-- [ ] `scripts/deploy-testnet.sh` end to end against Onyx (no key).
 - [ ] The Adena adapter against the real extension.
