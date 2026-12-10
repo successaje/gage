@@ -35,7 +35,7 @@ else
     echo "Usage: KEY=mykey scripts/deploy-testnet.sh" >&2
     exit 1
   fi
-  NS="$(gnokey list "${home_args[@]}" 2>/dev/null | grep -E "^[0-9]+\. ${KEY} " | sed -E 's/.*addr: (g1[a-z0-9]+).*/\1/' || true)"
+  NS="$(gnokey list ${home_args[@]+"${home_args[@]}"} 2>/dev/null | grep -E "^[0-9]+\. ${KEY} " | sed -E 's/.*addr: (g1[a-z0-9]+).*/\1/' || true)"
 fi
 if ! [[ "$NS" =~ ^g1[a-z0-9]{38}$ ]]; then
   echo "Could not find an address for the namespace (key '${KEY:-}')." >&2
@@ -87,7 +87,7 @@ for d in "${DIRS[@]}"; do
     -pkgpath "$path" -pkgdir "$OUT/$d" \
     -gas-fee "$GAS_FEE" -gas-wanted "$GAS_WANTED" \
     -broadcast -chainid "$CHAIN_ID" -remote "$REMOTE" \
-    "${home_args[@]}" "$KEY"
+    ${home_args[@]+"${home_args[@]}"} "$KEY"
 done
 
 cat <<EOF
