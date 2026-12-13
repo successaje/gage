@@ -26,7 +26,9 @@ the claim is recorded as Held, which builds the author's public Standing.
 In medieval law a *gage* was the glove a knight threw down as a pledge and a
 challenge: I stand behind this, and anyone may try me.
 
-<!-- demo GIF: docs/assets/break.gif (recorded after first testnet deploy) -->
+**Demo (2 minutes):** [docs/assets/gage-demo.mp4](docs/assets/gage-demo.mp4). A tour of the
+testnet deployment, then a full break on a local chain: try, commit, reveal,
+paid.
 
 > **Status:** live on the Onyx testnet (see [Deployments](#deployments)).
 > Not audited. See [docs/submission.md](docs/submission.md) for exactly what
