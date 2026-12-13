@@ -25,7 +25,7 @@ export const NETWORKS: Record<NetworkId, Network> = {
     id: "local",
     name: "Local (gnodev)",
     chainId: "dev",
-    rpc: "http://127.0.0.1:26657",
+    rpc: process.env.NEXT_PUBLIC_RPC_LOCAL || "http://127.0.0.1:26657",
     gnoweb: "http://127.0.0.1:8888",
     registry: process.env.NEXT_PUBLIC_REGISTRY_LOCAL || "gno.land/r/gage/gage",
     blockSeconds: 1,
