@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { motion } from "motion/react";
 import { Menu, Search } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { CommitLockIcon } from "@/components/brand/icons";
@@ -74,19 +75,19 @@ export function Header() {
       >
         Skip to content
       </a>
-      <header
-        className={cn(
-          "sticky top-0 z-40 border-b transition-[background-color,border-color,backdrop-filter] duration-200",
-          scrolled
-            ? "border-border bg-[color-mix(in_srgb,var(--bg)_78%,transparent)] backdrop-blur-md"
-            : "border-transparent bg-transparent",
-        )}
-      >
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4 sm:px-6">
-          <Link href="/" aria-label="Gage home" className="rounded">
+      <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+        <div
+          className={cn(
+            "mx-auto flex h-14 max-w-6xl items-center gap-5 rounded-2xl border px-3 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 sm:px-4",
+            scrolled
+              ? "border-[var(--hairline)] bg-[var(--glass)] shadow-[0_10px_40px_-18px_rgb(0_0_0/0.7)] backdrop-blur-xl backdrop-saturate-150"
+              : "border-transparent bg-transparent",
+          )}
+        >
+          <Link href="/" aria-label="Gage home" className="rounded pl-1">
             <Logo />
           </Link>
-          <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          <nav aria-label="Main" className="hidden items-center md:flex">
             {NAV.map((n) => {
               const on = pathname === n.href || pathname.startsWith(n.href + "/");
               return (
@@ -95,10 +96,17 @@ export function Header() {
                   href={n.href}
                   aria-current={on ? "page" : undefined}
                   className={cn(
-                    "rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                    "relative rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
                     on ? "text-text" : "text-muted hover:text-text",
                   )}
                 >
+                  {on && (
+                    <motion.span
+                      layoutId="nav-on"
+                      className="absolute inset-0 -z-10 rounded-full border border-[var(--hairline)] bg-surface-2"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
                   {n.label}
                 </Link>
               );

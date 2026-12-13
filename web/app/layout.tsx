@@ -37,7 +37,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <InlineScript html={themeScript} />
       </head>
-      <body>
+      <body className="relative">
+        <div className="backdrop" aria-hidden="true" />
+        <div className="grain" aria-hidden="true" />
         <Providers>
           <Header />
           <main id="main" className="mx-auto min-h-[60dvh] max-w-6xl px-4 pb-8 pt-8 sm:px-6">

@@ -24,7 +24,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const [client] = useState(
     () =>
       new QueryClient({
-        defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: true } },
+        defaultOptions: { queries: { retry: 2, refetchOnWindowFocus: true } },
       }),
   );
   return (

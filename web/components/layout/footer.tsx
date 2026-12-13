@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
+import { buttonClass } from "@/components/ui/button-class";
 import { formatInt } from "@/lib/format";
 import { gnowebUrl } from "@/lib/gno/networks";
 import { useHeight } from "@/lib/hooks/chain";
@@ -55,39 +56,59 @@ export function Footer() {
     { label: "Badge guide", href: "/docs/badges" },
   ];
   return (
-    <footer className="mt-24 border-t border-border">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
-          <Logo />
-          <p className="mt-3 max-w-xs text-sm text-muted">
-            Stake on your code. The chain pays whoever breaks it.
-          </p>
+    <footer className="relative mt-32 overflow-hidden border-t border-border">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,var(--ember),transparent)] opacity-60"
+      />
+      <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6">
+        <div className="flex flex-col justify-between gap-8 border-b border-border pb-12 md:flex-row md:items-end">
+          <div>
+            <Logo />
+            <p className="display mt-5 max-w-md text-2xl leading-snug sm:text-3xl">
+              Stake on your code. The chain pays whoever breaks it.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/new" className={buttonClass("primary", "md")}>
+              Throw down a gage
+            </Link>
+            <Link href="/claims" className={buttonClass("secondary", "md")}>
+              Explore claims
+            </Link>
+          </div>
         </div>
-        <Col
-          title="Product"
-          links={[
-            { label: "Explore", href: "/claims" },
-            { label: "Throw down", href: "/new" },
-            { label: "Hall", href: "/hall" },
-            { label: "Activity", href: "/activity" },
-          ]}
-        />
-        <Col
-          title="Learn"
-          links={[
-            { label: "Docs", href: "/docs" },
-            { label: "Writing claims", href: "/docs/writing-claims" },
-            { label: "Security", href: "/docs/security" },
-            { label: "FAQ", href: "/docs/faq" },
-          ]}
-        />
-        <Col title="Developers" links={dev} />
-        <Col title="Community" links={COMMUNITY} />
+        <div className="grid grid-cols-2 gap-10 py-12 md:grid-cols-4">
+          <Col
+            title="Product"
+            links={[
+              { label: "Explore", href: "/claims" },
+              { label: "Throw down", href: "/new" },
+              { label: "Hall", href: "/hall" },
+              { label: "Activity", href: "/activity" },
+            ]}
+          />
+          <Col
+            title="Learn"
+            links={[
+              { label: "Docs", href: "/docs" },
+              { label: "Writing claims", href: "/docs/writing-claims" },
+              { label: "Security", href: "/docs/security" },
+              { label: "FAQ", href: "/docs/faq" },
+            ]}
+          />
+          <Col title="Developers" links={dev} />
+          <Col title="Community" links={COMMUNITY} />
+        </div>
       </div>
-      <div className="border-t border-border">
+      <p className="wordmark-xl -mb-[0.1em] text-center" aria-hidden="true">
+        Gage
+      </p>
+      <div className="relative border-t border-border bg-bg">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-5 text-xs text-muted sm:px-6">
           <span>Built on Gno.land</span>
           <span className="tnum" aria-live="off">
+            <span className="live-dot mr-2 inline-block align-middle" aria-hidden="true" />
             {net.chainId} · block{" "}
             <span className="inline-block min-w-[7ch]">
               {height.data ? formatInt(height.data) : height.isError ? "unreachable" : "…"}

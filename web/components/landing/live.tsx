@@ -7,22 +7,54 @@ import { cleanTitle, isExample } from "@/components/claim/claim-card";
 import { TryConsole } from "@/components/claim/try-console";
 import { Amount, AddressChip, Badge, Skeleton, StatePill } from "@/components/ui/basics";
 import { BlockSpan } from "@/components/ui/block-countdown";
-import { formatInt } from "@/lib/format";
+import { CountUp } from "@/components/fx/motion";
+import { cn } from "@/lib/cn";
+import { formatGnot, formatInt, shortAddress } from "@/lib/format";
 import { NotDeployedError } from "@/lib/gno/registry";
-import { useClaim, useClaims, useStats } from "@/lib/hooks/chain";
+import { useActivity, useClaim, useClaims, useStats } from "@/lib/hooks/chain";
 import { useNetwork } from "@/lib/hooks/settings";
 
-/** Four numbers read from the chain. Widths are reserved so nothing shifts. */
+const fmtGnot = (n: number) => formatGnot(n);
+
+function StatCell({
+  label,
+  value,
+  format,
+  accent,
+}: {
+  label: string;
+  value: number | undefined;
+  format: (n: number) => string;
+  accent?: boolean;
+}) {
+  return (
+    <div className="bg-[color-mix(in_srgb,var(--surface-1)_70%,transparent)] px-5 py-5 backdrop-blur-md sm:px-6">
+      <dt className="text-xs uppercase tracking-wider text-muted">{label}</dt>
+      <dd
+        className={cn(
+          "tnum mt-2 block min-h-10 text-3xl font-medium tracking-tight",
+          accent && "text-ember-ink",
+        )}
+      >
+        {value === undefined ? (
+          <Skeleton className="h-9 w-20" />
+        ) : (
+          <CountUp value={value} format={format} />
+        )}
+      </dd>
+    </div>
+  );
+}
+
+/** Four numbers read from the chain. Heights are reserved so nothing shifts. */
 export function LiveStrip() {
   const net = useNetwork();
   const stats = useStats();
   const s = stats.data;
-  const cell = "min-w-[8rem]";
-  const num = "mt-1 block min-h-9 text-2xl font-medium";
 
   if (stats.isError) {
     return (
-      <p className="mt-14 border-t border-border pt-6 text-sm text-muted">
+      <p className="mt-16 rounded-xl border border-border bg-surface-1 px-5 py-4 text-sm text-muted">
         {stats.error instanceof NotDeployedError
           ? `Gage is not deployed on ${net.name} yet, so there are no live numbers to show.`
           : `Live numbers are unavailable: ${net.name} is not answering.`}{" "}
@@ -34,39 +66,73 @@ export function LiveStrip() {
   }
   const empty = s && s.open + s.broken + s.held === 0;
   return (
-    <div className="mt-14 border-t border-border pt-6">
-      <dl className="flex flex-wrap gap-x-12 gap-y-6">
-        <div className={cell}>
-          <dt className="text-xs uppercase tracking-wide text-muted">GNOT at stake</dt>
-          <dd className={num}>
-            {s ? <Amount ugnot={s.locked} unit={false} /> : <Skeleton className="h-8 w-24" />}
-          </dd>
-        </div>
-        <div className={cell}>
-          <dt className="text-xs uppercase tracking-wide text-muted">Open claims</dt>
-          <dd className={num + " tnum"}>
-            {s ? formatInt(s.open) : <Skeleton className="h-8 w-12" />}
-          </dd>
-        </div>
-        <div className={cell}>
-          <dt className="text-xs uppercase tracking-wide text-muted">Claims broken</dt>
-          <dd className={num + " tnum"}>
-            {s ? formatInt(s.broken) : <Skeleton className="h-8 w-12" />}
-          </dd>
-        </div>
-        <div className={cell}>
-          <dt className="text-xs uppercase tracking-wide text-muted">Claims held</dt>
-          <dd className={num + " tnum"}>
-            {s ? formatInt(s.held) : <Skeleton className="h-8 w-12" />}
-          </dd>
-        </div>
+    <div className="mt-16">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border lg:grid-cols-4">
+        <StatCell label="GNOT at stake" value={s?.locked} format={fmtGnot} accent />
+        <StatCell label="Open claims" value={s?.open} format={formatInt} />
+        <StatCell label="Claims broken" value={s?.broken} format={formatInt} />
+        <StatCell label="Claims held" value={s?.held} format={formatInt} />
       </dl>
-      <p className="mt-4 text-xs text-muted">
+      <p className="mt-3 flex items-center gap-2 text-xs text-muted">
+        <span className="live-dot" aria-hidden="true" />
         {empty
           ? `Nothing is at stake on ${net.name} yet. The first gage has not been thrown down.`
           : `Read from ${net.name} (${net.chainId}) just now.`}
       </p>
     </div>
+  );
+}
+
+const VERB: Record<string, string> = {
+  register: "registered",
+  stake: "staked on",
+  topup: "added to",
+  extend: "extended",
+  commit: "committed against",
+  attempt: "tried to break",
+  break: "broke",
+  held: "held",
+  withdraw: "withdrew from",
+};
+
+/** The latest registry events, scrolling. Hidden when there are none. */
+export function ActivityTicker() {
+  const activity = useActivity(12);
+  const items = activity.data?.items ?? [];
+  if (items.length === 0) return null;
+  const row = (hidden: boolean) => (
+    <ul aria-hidden={hidden || undefined}>
+      {items.map((a) => (
+        <li
+          key={a.seq}
+          className="flex shrink-0 items-center gap-2 whitespace-nowrap text-sm text-muted"
+        >
+          <span
+            className={cn(
+              "size-1.5 rounded-full",
+              a.kind === "break" ? "bg-broken" : a.kind === "held" ? "bg-held" : "bg-ember",
+            )}
+          />
+          <span className="tnum text-text/80">{shortAddress(a.actor)}</span>
+          {VERB[a.kind] ?? a.kind}
+          <Link
+            href={`/claims/${a.claim}`}
+            tabIndex={hidden ? -1 : undefined}
+            className="text-text/80 hover:text-ember-ink"
+          >
+            #{a.claim}
+          </Link>
+          {a.amount > 0 && <span className="tnum text-ember-ink">{formatGnot(a.amount)} GNOT</span>}
+          <span className="tnum text-xs">block {formatInt(a.height)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+  return (
+    <section aria-label="Latest activity on chain" className="marquee border-y border-border py-4">
+      {row(false)}
+      {row(true)}
+    </section>
   );
 }
 
@@ -84,7 +150,7 @@ export function FeaturedClaim() {
   if (claims.isLoading) {
     return (
       <section aria-label="A live claim">
-        <Skeleton className="h-72 w-full rounded-lg" />
+        <Skeleton className="h-80 w-full rounded-2xl" />
       </section>
     );
   }
@@ -92,7 +158,7 @@ export function FeaturedClaim() {
     return (
       <section
         aria-labelledby="featured"
-        className="rounded-lg border border-dashed border-border-strong p-10 text-center"
+        className="rounded-2xl border border-dashed border-border-strong p-12 text-center"
       >
         <h2 id="featured" className="display text-2xl">
           No claim is open right now
@@ -112,13 +178,14 @@ export function FeaturedClaim() {
   }
   return (
     <section aria-labelledby="featured">
-      <h2 id="featured" className="display text-3xl">
+      <p className="eyebrow">Live from the chain</p>
+      <h2 id="featured" className="display mt-4 text-3xl sm:text-4xl">
         Try one right now
       </h2>
-      <p className="mt-2 text-muted">
+      <p className="mt-3 max-w-xl text-muted">
         This is the open claim with the most at stake. The console below queries the chain directly.
       </p>
-      <div className="staked mt-8 grid gap-8 rounded-lg border border-border bg-surface-1 p-6 lg:grid-cols-2 lg:p-8">
+      <div className="staked mt-10 grid gap-8 rounded-2xl border border-border bg-surface-1 p-6 lg:grid-cols-2 lg:p-10">
         <div>
           <div className="flex items-center gap-2">
             <StatePill state={top.state} />
@@ -157,7 +224,7 @@ export function FeaturedClaim() {
             Read the source and break it <ArrowRight size={14} aria-hidden="true" />
           </Link>
         </div>
-        <div className="rounded-md border border-border bg-bg p-4">
+        <div className="rounded-xl border border-border bg-bg p-5">
           <TryConsole
             claimId={top.id}
             inputFormat={detail.data?.inputFormat}

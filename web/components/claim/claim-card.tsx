@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Amount, AddressChip, Badge, Skeleton, StatePill } from "@/components/ui/basics";
 import { BlockSpan } from "@/components/ui/block-countdown";
+import { trackPointer } from "@/components/fx/motion";
 import { cn } from "@/lib/cn";
 import { formatInt } from "@/lib/format";
 import type { ClaimSummary } from "@/lib/gno/registry";
@@ -23,12 +24,8 @@ export function ClaimCard({ claim: c, className }: { claim: ClaimSummary; classN
   return (
     <Link
       href={`/claims/${c.id}`}
-      className={cn(
-        "group flex flex-col rounded-lg border border-border bg-surface-1 p-5 transition-[border-color,transform] duration-150",
-        "hover:-translate-y-0.5 hover:border-border-strong",
-        live ? "staked" : "shadow-card",
-        className,
-      )}
+      onPointerMove={trackPointer}
+      className={cn("spot group flex flex-col p-5", live ? "staked" : "shadow-card", className)}
     >
       <div className="flex items-center justify-between gap-3">
         <StatePill state={c.state} />
@@ -80,7 +77,7 @@ export function ClaimCard({ claim: c, className }: { claim: ClaimSummary; classN
 
 export function ClaimCardSkeleton() {
   return (
-    <div className="rounded-lg border border-border bg-surface-1 p-5">
+    <div className="rounded-2xl border border-border bg-surface-1 p-5">
       <Skeleton className="h-6 w-20 rounded-full" />
       <Skeleton className="mt-4 h-5 w-full" />
       <Skeleton className="mt-2 h-5 w-2/3" />

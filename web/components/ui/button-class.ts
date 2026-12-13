@@ -4,7 +4,7 @@ export type Variant = "primary" | "secondary" | "ghost" | "danger";
 export type Size = "sm" | "md" | "lg";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-ember text-on-accent hover:brightness-110 font-semibold",
+  primary: "btn-ember text-on-accent font-semibold",
   secondary:
     "bg-surface-2 text-text border border-border-strong hover:border-muted hover:bg-surface-1",
   ghost: "text-muted hover:text-text hover:bg-surface-2",
@@ -15,7 +15,7 @@ const variants: Record<Variant, string> = {
 const sizes: Record<Size, string> = {
   sm: "h-8 px-3 text-sm gap-1.5 pointer-coarse:h-11",
   md: "h-10 px-4 text-sm gap-2 pointer-coarse:h-11",
-  lg: "h-12 px-6 text-base gap-2",
+  lg: "h-12 px-6 text-base gap-2 rounded-[10px]",
 };
 
 export const buttonClass = (variant: Variant = "primary", size: Size = "md", className?: string) =>
