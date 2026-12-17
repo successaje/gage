@@ -28,7 +28,9 @@ that exist and were verified.
 - [x] **README.**
 - [x] **Demo video.** [assets/gage-demo.mp4](assets/gage-demo.mp4), recorded with
       `npm run demo`: the Onyx deployment (read-only tour and a free try),
-      then a full break on a local chain. Captions, no narration.
+      then a full break on a local chain. The footage is recorded with
+      `DEMO_CAPTIONS=0`, then cut to a voiceover
+      ([demo-voiceover.txt](demo-voiceover.txt)) with title cards and music.
 - [x] **Short description.** See below.
 
 ## Short description

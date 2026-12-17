@@ -48,7 +48,11 @@ const overlay = () => {
   document.addEventListener("DOMContentLoaded", mount);
 };
 
-async function caption(page: Page, text: string, hold = 0) {
+// DEMO_CAPTIONS=0 records clean footage, for a cut that has a voiceover.
+const CAPTIONS = process.env.DEMO_CAPTIONS !== "0";
+
+async function caption(page: Page, shown: string, hold = 0) {
+  const text = CAPTIONS ? shown : "";
   await page.evaluate((t) => {
     sessionStorage.setItem("demo.cap", t);
     (window as unknown as { __cap?: (t: string) => void }).__cap?.(t);

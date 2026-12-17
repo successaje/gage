@@ -1,0 +1,23 @@
+Every developer says the same thing. "It's tested. It works." Saying it costs nothing. And when it turns out to be wrong, the person who found the bug gets a thank you, if they are lucky.
+
+What if you had to put money behind that sentence?
+
+This is Gage. You stake on your code, and the chain pays whoever breaks it.
+
+Here is how it works. You write a claim: a small function that checks one promise about your code. This sort always returns a sorted list. This ledger never loses a token. You deploy it, and you lock real funds behind it.
+
+Now anyone in the world can take a shot. Trying an input is free. No wallet, no gas, no sign-up. The source is on chain, so you read exactly what the author is betting on.
+
+Let's break one. This quicksort claims it always returns a sorted permutation. I try two, two. And it fails. The output is shorter than the input.
+
+To collect, I commit. Only a hash of my input goes on chain, so nobody watching can copy my answer and get there first. Two blocks later, I reveal.
+
+The registry runs the claim on my input. It fails. And the whole pot lands in my account, in that same transaction. No judge. No committee. No waiting for someone to agree it was a bug.
+
+And if nobody breaks it? Every backer gets their stake back, in full, and the author earns Standing: a public record that this code stood, with money on the line, and held.
+
+So if you maintain a library, Gage lets you prove you mean it. If you are choosing a dependency, you can see what is actually backed. And if you like finding bugs, you finally get paid the moment you are right.
+
+Gage is live on Gno.land. It is open source, with no owner, no admin, and no fee.
+
+Stake on your code. The chain pays whoever breaks it.
