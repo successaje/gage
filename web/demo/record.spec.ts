@@ -92,7 +92,9 @@ async function chain(page: Page, target: Locator, tries = 8) {
 }
 
 const quicksortCard = (page: Page) =>
-  page.locator('a[href^="/claims/"]', { hasText: "quicksort.Sort returns a sorted permutation" }).first();
+  page
+    .locator('a[href^="/claims/"]', { hasText: "quicksort.Sort returns a sorted permutation" })
+    .first();
 
 async function tryInput(page: Page) {
   const input = page.getByLabel("Input");
@@ -107,22 +109,37 @@ test("testnet", async ({ page }) => {
   await page.goto("/");
   await useNetwork(page, "onyx");
 
-  await caption(page, "Gage: stake GNOT on a claim about your code. The chain pays whoever breaks it.");
+  await caption(
+    page,
+    "Gage: stake GNOT on a claim about your code. The chain pays whoever breaks it.",
+  );
   await chain(page, page.getByText(/Read from Onyx testnet/));
   await pause(page, 9000);
-  await caption(page, "This is live on the Gno.land Onyx testnet. Every number is read from the chain.");
+  await caption(
+    page,
+    "This is live on the Gno.land Onyx testnet. Every number is read from the chain.",
+  );
   await scroll(page, 520, 3500);
-  await caption(page, "An author stakes behind a claim. Anyone can try inputs for free. A break pays the whole pot.");
+  await caption(
+    page,
+    "An author stakes behind a claim. Anyone can try inputs for free. A break pays the whole pot.",
+  );
   await scroll(page, 520, 5000);
   await scroll(page, -1100, 1500);
 
-  await click(page, page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }));
+  await click(
+    page,
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }),
+  );
   await caption(page, "Five example claims are deployed and staked on testnet.");
   await chain(page, quicksortCard(page));
   await pause(page, 4000);
 
   await click(page, quicksortCard(page));
-  await caption(page, "A claim is a small Gno function. The app fetches its source from the chain.");
+  await caption(
+    page,
+    "A claim is a small Gno function. The app fetches its source from the chain.",
+  );
   await chain(page, page.getByRole("tab", { name: "Source" }));
   await pause(page, 2500);
   await click(page, page.getByRole("tab", { name: "Source" }));
@@ -132,16 +149,23 @@ test("testnet", async ({ page }) => {
   await caption(page, "Trying an input is a free read-only query: no wallet, no gas.");
   await tryInput(page);
   await chain(page, page.getByText(/This input breaks the claim/), 3);
-  await caption(page, "This input breaks the claim. Revealing it on chain would pay the pot.", 5000);
+  await caption(
+    page,
+    "This input breaks the claim. Revealing it on chain would pay the pot.",
+    5000,
+  );
 
   await caption(page, "");
   try {
     await page.goto(REGISTRY_GNOWEB, { timeout: 40_000 });
-    await caption(page, "The registry realm also renders its own pages in gnoweb, with no frontend at all.", 6000);
+    await caption(
+      page,
+      "The registry realm also renders its own pages in gnoweb, with no frontend at all.",
+      6000,
+    );
   } catch {
     // gnoweb is not answering; the tour continues without it.
   }
-
 });
 
 // ---- Part 2: a full break on a local chain ----
@@ -149,11 +173,17 @@ test("local", async ({ page }) => {
   await page.addInitScript(overlay);
   await page.goto("/");
   await useNetwork(page, "local");
-  await caption(page, "Now the full break. This part runs on a local chain, where a dev wallet can sign.");
+  await caption(
+    page,
+    "Now the full break. This part runs on a local chain, where a dev wallet can sign.",
+  );
   await chain(page, page.getByText(/Read from/));
   await pause(page, 4500);
 
-  await click(page, page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }));
+  await click(
+    page,
+    page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Explore" }),
+  );
   await chain(page, quicksortCard(page));
   await click(page, quicksortCard(page));
   await chain(page, page.getByLabel("Input"));
