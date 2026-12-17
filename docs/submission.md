@@ -27,7 +27,8 @@ that exist and were verified.
       payout in the same transaction) was run with signed transactions on a
       local gnodev chain.
 - [x] **README.**
-- [x] **Demo video.** [assets/gage-demo.mp4](assets/gage-demo.mp4), recorded with
+- [x] **Demo video.** [YouTube](https://youtu.be/uPHxqXYsAGY) and
+      [assets/gage-demo.mp4](assets/gage-demo.mp4), recorded with
       `npm run demo`: the Onyx deployment (read-only tour and a free try),
       then a full break on a local chain. The footage is recorded with
       `DEMO_CAPTIONS=0`, then cut to a voiceover
