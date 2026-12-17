@@ -27,6 +27,8 @@ that exist and were verified.
       payout in the same transaction) was run with signed transactions on a
       local gnodev chain.
 - [x] **README.**
+- [x] **Hosted web app.** https://gage-web.vercel.app, deployed to Vercel on
+      2026-12-17 with mainnet as the default network.
 - [x] **Demo video.** [YouTube](https://youtu.be/uPHxqXYsAGY) and
       [assets/gage-demo.mp4](assets/gage-demo.mp4), recorded with
       `npm run demo`: the Onyx deployment (read-only tour and a free try),

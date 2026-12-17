@@ -20,6 +20,7 @@ Gage lets a Gno developer back a claim about their code with GNOT. Anyone who fi
 - Repository: https://github.com/successaje/gage
 - Testnet deployment (Onyx): https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage
 - Testnet realm path: `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`
+- Web app: https://gage-web.vercel.app (mainnet by default)
 - Demo video: https://youtu.be/uPHxqXYsAGY
 - Mainnet deployment link: https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage
 - Mainnet realm or package path: `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`

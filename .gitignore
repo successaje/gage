@@ -16,3 +16,6 @@ test-results/
 *.tsbuildinfo
 .gnoroot/
 web/demo-results/
+
+# Vercel project link
+.vercel
