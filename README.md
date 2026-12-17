@@ -7,35 +7,73 @@
 
 <p align="center"><strong>Stake on your code. The chain pays whoever breaks it.</strong></p>
 
-"This code is tested" is a sentence anyone can write. It costs nothing to say,
-nothing if it turns out to be wrong, and the person who finds the bug is
+<p align="center">
+  <a href="https://gage-web.vercel.app"><strong>Live app</strong></a> ·
+  <a href="https://youtu.be/uPHxqXYsAGY"><strong>2-minute demo</strong></a> ·
+  <a href="https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage"><strong>Mainnet registry</strong></a> ·
+  <a href="#quickstart"><strong>Quickstart</strong></a>
+</p>
+
+<p align="center">
+  <a href="https://gage-web.vercel.app"><img src="docs/assets/screens/landing.jpg" alt="The Gage web app: stake on your code, the chain pays whoever breaks it" width="860"></a>
+</p>
+
+## The problem
+
+"It's tested. It works." Anyone can write that sentence. It costs nothing to
+say and nothing if it turns out to be wrong. The person who finds the bug is
 usually paid late, after an argument, or not at all.
 
-Gage lets a Gno developer back a claim about their code with GNOT. Anyone who
-finds an input that breaks the claim is paid automatically by the chain: no
-judge, no committee, no appeal.
+## What Gage does
+
+Gage lets a Gno developer put money behind the sentence. You back a claim
+about your code with GNOT. Anyone who finds an input that breaks the claim is
+paid the whole pot by the chain, in the same transaction: no judge, no
+committee, no appeal.
 
 A claim is a small Gno function that checks one property, such as "this sort
 always returns a sorted permutation" or "transfers never change total supply".
 The author deploys it and locks a stake behind it until a block height of
-their choosing. Anyone can read the claim's source on chain, test inputs
-against it for free, and, on finding one that fails, take the whole pot in a
-single transaction. If nobody does before the expiry, the stake goes back and
-the claim is recorded as Held, which builds the author's public Standing.
+their choosing. Anyone can read the claim's source on chain and test inputs
+against it for free. If nobody breaks it before the expiry, every stake goes
+back in full and the claim is recorded as Held, which builds the author's
+public Standing.
 
 In medieval law a *gage* was the glove a knight threw down as a pledge and a
 challenge: I stand behind this, and anyone may try me.
 
-**Live app:** [gage-web.vercel.app](https://gage-web.vercel.app), reading Gno.land mainnet.
+## Who it is for
 
-**Demo (2 minutes):** [watch on YouTube](https://youtu.be/uPHxqXYsAGY), or the file at
-[docs/assets/gage-demo.mp4](docs/assets/gage-demo.mp4). Narrated: the
-problem, a tour of the testnet deployment, then a full break on a local chain:
-try, commit, reveal, paid.
+- **Library authors** who want users to trust a package before it has a
+  track record. A stake that has stood for a month says more than a badge.
+- **Teams about to ship a realm** that will hold other people's money. Put a
+  bounty on the one property that must never fail, and let the chain pay it.
+- **Bug hunters.** Trying an input is free and needs no wallet. Find one that
+  breaks a claim and the pot is yours, with nobody to convince.
+- **Anyone choosing a dependency.** A claim shows what the author promises,
+  how much is behind it, and how long it has held.
 
-> **Status:** live on the Onyx testnet (see [Deployments](#deployments)).
-> Not audited. See [docs/submission.md](docs/submission.md) for exactly what
-> has been verified.
+## See it
+
+| Every claim, with what is at stake | A free try that breaks a claim |
+| --- | --- |
+| [![Explore claims on mainnet](docs/assets/screens/explore.jpg)](https://gage-web.vercel.app/claims) | [![The input 2,2 breaks the example quicksort claim](docs/assets/screens/claim-broken.jpg)](https://gage-web.vercel.app/claims/2) |
+
+Both screenshots are the hosted app reading Gno.land mainnet. The claims
+shown are examples we deployed and staked ourselves, and are labelled Example
+in the app. Try it: open the
+[quicksort claim](https://gage-web.vercel.app/claims/2) and enter `2,2`.
+
+<p align="center">
+  <a href="https://youtu.be/uPHxqXYsAGY"><img src="docs/assets/screens/video-poster.jpg" alt="Watch the 2-minute demo on YouTube" width="640"></a><br>
+  <a href="https://youtu.be/uPHxqXYsAGY">Watch the 2-minute narrated demo</a>: the problem, a tour of the
+  deployment, then a full break on a local chain (try, commit, reveal, paid).
+  The file is also at <a href="docs/assets/gage-demo.mp4">docs/assets/gage-demo.mp4</a>.
+</p>
+
+> **Status:** live on Gno.land mainnet and on the Onyx testnet (see
+> [Deployments](#deployments)). Not audited. See
+> [docs/submission.md](docs/submission.md) for exactly what has been verified.
 
 ## How it works
 
@@ -195,10 +233,16 @@ vulnerability, is in [SECURITY.md](SECURITY.md).
 
 | Network | Registry | gnoweb |
 |---|---|---|
-| Onyx testnet (`onyx-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage` | [open](https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) |
 | Mainnet (`gnoland-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage` | [open](https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) |
+| Onyx testnet (`onyx-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage` | [open](https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) |
 
-Example claims deployed by the maintainers are titled "Example: ...".
+Web app: [gage-web.vercel.app](https://gage-web.vercel.app), mainnet by
+default, with the testnet available in Settings.
+
+On mainnet, four example claims are open with 22 GNOT at stake. A fifth
+example (kv) is deployed but was still waiting for a package approver when
+this was written. Example claims deployed by the maintainers are titled
+"Example: ...".
 
 ## Contributing
 
