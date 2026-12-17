@@ -56,13 +56,16 @@ export const NETWORKS: Record<NetworkId, Network> = {
       "gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage",
     blockSeconds: 4,
     testnet: false,
-    enabled: false,
-    note: "Submitted on mainnet; available once a package approver enables the realm.",
+    enabled: true,
   },
 };
 
 export const DEFAULT_NETWORK: NetworkId =
-  process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "onyx" ? "onyx" : "local";
+  process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "mainnet"
+    ? "mainnet"
+    : process.env.NEXT_PUBLIC_DEFAULT_NETWORK === "onyx"
+      ? "onyx"
+      : "local";
 
 /** "gno.land/r/gage/gage" -> "/r/gage/gage" */
 export function realmUrlPath(pkgPath: string): string {

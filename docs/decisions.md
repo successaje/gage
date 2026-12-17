@@ -264,7 +264,9 @@ now skips packages that are already live and prints the balance before each
 one. Parked packages are listed with
 `gnokey query vm/qinertpaths -data "gno.land/r/<address>" -remote https://rpc.gno.land:443`.
 
-**Consequences.** The mainnet registry cannot be staked on, or shown in the web
-app, until it is enabled. The deploy script checks `vm/qinertpaths` as well as
+**Consequences.** The mainnet registry could not be staked on, or shown in the
+web app, until it was enabled. An approver enabled the registry and four of the
+five examples about three hours after submission; the storage deposit (about
+15 GNOT) was charged at that point, not at submission. The deploy script checks `vm/qinertpaths` as well as
 `vm/qfile`, so running it again before approval submits nothing twice. The web
-app keeps mainnet disabled.
+app enables mainnet now that the registry is live.

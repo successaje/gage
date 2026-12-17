@@ -60,9 +60,11 @@ stake() {
 }
 
 echo "Staking on the example claims of $REGISTRY"
-stake quicksortclaim 10gnot "$LONG"
-stake sortclaim      8gnot  "$LONG"
-stake ledgerclaim    5gnot  "$LONG"
-stake safemathclaim  5gnot  "$LONG"
-stake kvclaim        3gnot  "$SHORT"
+# Amounts can be overridden, for example on mainnet where the GNOT is real:
+#   REMOTE=https://rpc.gno.land:443 CHAIN_ID=gnoland-1 QUICKSORT=8gnot ... scripts/stake-examples.sh
+stake quicksortclaim "${QUICKSORT:-10gnot}" "$LONG"
+stake sortclaim      "${SORT:-8gnot}"       "$LONG"
+stake ledgerclaim    "${LEDGER:-5gnot}"     "$LONG"
+stake safemathclaim  "${SAFEMATH:-5gnot}"   "$LONG"
+stake kvclaim        "${KV:-3gnot}"         "$SHORT"
 echo "Done."

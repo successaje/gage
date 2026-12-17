@@ -193,7 +193,7 @@ vulnerability, is in [SECURITY.md](SECURITY.md).
 | Network | Registry | gnoweb |
 |---|---|---|
 | Onyx testnet (`onyx-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage` | [open](https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) |
-| Mainnet (`gnoland-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`, submitted 2026-12-17 and parked until a package approver enables it | [open](https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) (404 until enabled) |
+| Mainnet (`gnoland-1`) | `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage` | [open](https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage) |
 
 Example claims deployed by the maintainers are titled "Example: ...".
 
