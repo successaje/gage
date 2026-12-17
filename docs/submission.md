@@ -5,6 +5,13 @@ that exist and were verified.
 
 ## Required
 
+- [ ] **Live mainnet deployment.** All 12 packages were submitted to
+      `gnoland-1` on 2026-12-17 (blocks 2352574 to 2352594) with
+      `scripts/deploy-mainnet.sh`, from the key that deployed on Onyx. Mainnet
+      parks new code until a package approver enables it, so the registry at
+      `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`
+      ([gnoweb](https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage))
+      is not live yet and the example claims are not staked. See decision 13.
 - [x] **Live testnet deployment.** Deployed to Onyx (`onyx-1`) on 2026-12-10
       with `make deploy-testnet`, under the deployer's address as namespace.
   - Registry: `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`

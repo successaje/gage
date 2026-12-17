@@ -247,3 +247,24 @@ dependency order.
 
 **Consequences.** The registry path differs per network. The web app reads it
 from `NEXT_PUBLIC_REGISTRY_ONYX`, and the CLI from `--registry`.
+
+## 13. Mainnet parks new packages
+
+**Context.** The deploy to `gnoland-1` on 2026-12-17 returned success for all
+12 `addpkg` transactions, charged only the gas fee (0.1 GNOT each) and no
+storage deposit, and left nothing visible to `vm/qfile`, `vm/qpaths` or
+gnoweb. The chain parameter `vm:p:code_submission_policy` is `inert`: a
+submitted package is stored aside and becomes importable and callable only
+when an address in `vm:p:pkg_approvers` enables it. Onyx reports the same
+policy, and packages there went live without any step on our side.
+
+**Decision.** Nothing to change in the code. `scripts/deploy-mainnet.sh` wraps
+the testnet script with the mainnet endpoint and the minimum fee; the script
+now skips packages that are already live and prints the balance before each
+one. Parked packages are listed with
+`gnokey query vm/qinertpaths -data "gno.land/r/<address>" -remote https://rpc.gno.land:443`.
+
+**Consequences.** The mainnet registry cannot be staked on, or shown in the web
+app, until it is enabled. The deploy script checks `vm/qinertpaths` as well as
+`vm/qfile`, so running it again before approval submits nothing twice. The web
+app keeps mainnet disabled.

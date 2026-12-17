@@ -49,11 +49,11 @@ export const NETWORKS: Record<NetworkId, Network> = {
     chainId: "gnoland-1",
     rpc: "https://rpc.gno.land:443",
     gnoweb: "https://gno.land",
-    registry: "",
-    blockSeconds: 5,
+    registry: process.env.NEXT_PUBLIC_REGISTRY_MAINNET || "gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage",
+    blockSeconds: 4,
     testnet: false,
     enabled: false,
-    note: "Available once GNOT transfers are enabled on mainnet.",
+    note: "Submitted on mainnet; available once a package approver enables the realm.",
   },
 };
 

@@ -20,9 +20,10 @@ Gage lets a Gno developer back a claim about their code with GNOT. Anyone who fi
 - Repository: https://github.com/successaje/gage
 - Testnet deployment (Onyx): https://onyx.testnets.gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage
 - Testnet realm path: `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`
-- Demo video: [link]
-- Mainnet deployment link: [gnoweb URL, added at the top of Details once deployed]
-- Mainnet realm or package path: [path]
+- Demo video: https://raw.githubusercontent.com/successaje/gage/ee6821ba1dec27894434e721aecf07b0cb6305ed/docs/assets/gage-demo.mp4
+- Mainnet deployment link: https://gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage
+- Mainnet realm or package path: `gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage`
+- DoraHacks build: https://dorahacks.io/build/54753 (submitted to Gnome Tavern; the two mainnet lines were added to Details on 2026-12-17)
 
 ## Full description (Markdown)
 

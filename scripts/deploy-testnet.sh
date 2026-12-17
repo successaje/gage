@@ -79,9 +79,32 @@ if [ -z "${GAGE_PASSWORD+x}" ]; then
   echo
 fi
 
+# Balance of the deploying address in ugnot, or empty if the node did not answer.
+balance() {
+  gnokey query "bank/balances/$NS" -remote "$REMOTE" 2>/dev/null | sed -n -E 's/^data: "([0-9]+)ugnot"$/\1/p'
+}
+# Stop before a package if the balance is below this many ugnot. Storage is
+# paid per byte, so this keeps a reserve for staking. 0 turns the check off.
+MIN_BALANCE="${MIN_BALANCE:-0}"
+
 for d in "${DIRS[@]}"; do
   path="$(sed -n -E 's/^module = "(.*)"$/\1/p' "$OUT/$d/gnomod.toml")"
-  echo "Deploying $path"
+  if gnokey query vm/qfile -data "$path" -remote "$REMOTE" >/dev/null 2>&1; then
+    echo "Already deployed, skipped: $path"
+    continue
+  fi
+  # A chain with the "inert" submission policy parks a package until an
+  # approver enables it. It is then invisible to qfile but must not be sent twice.
+  if gnokey query vm/qinertpaths -data "$path" -remote "$REMOTE" 2>/dev/null | grep -qx -e "data: $path" -e "$path"; then
+    echo "Already submitted, waiting for an approver, skipped: $path"
+    continue
+  fi
+  bal="$(balance)"
+  echo "Deploying $path (balance ${bal:-unknown} ugnot)"
+  if [ "$MIN_BALANCE" != "0" ] && [ -n "$bal" ] && [ "$bal" -lt "$MIN_BALANCE" ]; then
+    echo "Balance is below MIN_BALANCE=$MIN_BALANCE. Stopped before $path." >&2
+    exit 1
+  fi
   printf '%s\n' "$GAGE_PASSWORD" | gnokey maketx addpkg \
     -insecure-password-stdin \
     -pkgpath "$path" -pkgdir "$OUT/$d" \
@@ -92,11 +115,10 @@ done
 
 cat <<EOF
 
-Deployed. Put this in web/.env.local and in the hosting environment:
+Deployed on $CHAIN_ID. Balance left: $(balance) ugnot.
 
-  NEXT_PUBLIC_REGISTRY_ONYX=gno.land/r/$NS/gage
-
-Registry on gnoweb: https://onyx.testnets.gno.land/r/$NS/gage
+Registry path: gno.land/r/$NS/gage
+Registry on gnoweb: ${GNOWEB:-https://onyx.testnets.gno.land}/r/$NS/gage
 The example claims are Pending until you stake on them:
 
   export GAGE_REMOTE=$REMOTE GAGE_CHAIN_ID=$CHAIN_ID GAGE_REGISTRY=gno.land/r/$NS/gage
