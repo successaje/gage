@@ -31,7 +31,12 @@ registry version (see decision 14).
 
 - **CLI: `--network local|onyx|mainnet`** (and `GAGE_NETWORK`) sets the RPC
   endpoint, chain id and registry together.
-- Tests for each fix above and for the network presets.
+- The commands the CLI suggests next (`gage commit ...`, `gage reveal ...`)
+  repeat the network they were run with.
+- Tests for each fix above and for the network presets, and a hostile claim
+  realm driven through a real stake, commits and reveals: a reveal that
+  holds moves no coins, a check that reads the registry mid-reveal is
+  harmless, and a panic with a non-string value pays the pot.
 - README: screenshots of the hosted app, use cases, and the demo video.
 
 ## [0.1.0] - 2026-12-17

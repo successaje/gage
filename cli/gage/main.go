@@ -59,6 +59,18 @@ func useNetwork(cfg *config, name string) error {
 	return nil
 }
 
+// netArg returns the flag that selects cfg's network again, with a leading
+// space, for the commands the CLI suggests next. It is empty on a local or
+// custom network.
+func (cfg config) netArg() string {
+	for _, name := range []string{"onyx", "mainnet"} {
+		if n := networks[name]; n.remote == cfg.remote && n.chainID == cfg.chainID && n.registry == cfg.registry {
+			return " --network " + name
+		}
+	}
+	return ""
+}
+
 // newFlags returns a FlagSet for a command with the global flags attached.
 // Settings are taken, weakest first, from: the local defaults, GAGE_NETWORK,
 // the per-setting environment variables, then flags in the order given.

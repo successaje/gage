@@ -73,7 +73,7 @@ func cmdCommit(args []string) error {
 	fmt.Printf("%s to claim %d at block %s. Only the hash is public; your input is not.\n", green("Committed"), id, commas(res.Height))
 	fmt.Printf("  Reveal opens   at block %s (%s from now)\n", commas(from), blocksAndTime(p.RevealDelay, spb))
 	fmt.Printf("  Reveal closes after block %s (%s from now)\n", commas(until), blocksAndTime(p.RevealDelay+p.RevealWindow, spb))
-	fmt.Printf("Then run:\n  gage reveal %d\n", id)
+	fmt.Printf("Then run:\n  gage reveal %d%s\n", id, c.cfg.netArg())
 	fmt.Println(dim("Keep the receipt file. Without its salt this commit can never be revealed."))
 	return nil
 }

@@ -192,7 +192,7 @@ func cmdTry(args []string) error {
 		return nil
 	}
 	fmt.Printf("%s  %s\n", red("BROKEN"), res.Reason)
-	fmt.Printf("This input breaks the claim. To claim the pot:\n  gage commit %d -- %s\n", id, shellQuote(pos[1]))
+	fmt.Printf("This input breaks the claim. To claim the pot:\n  gage commit %d%s -- %s\n", id, c.cfg.netArg(), shellQuote(pos[1]))
 	return errBroken
 }
 

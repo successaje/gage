@@ -427,6 +427,13 @@ func TestNetworkPresets(t *testing.T) {
 	if cfg.chainID != "onyx-1" || cfg.remote != "http://example.test" {
 		t.Fatalf("override: %+v", cfg)
 	}
+	if got := cfg.netArg(); got != "" {
+		t.Fatalf("a customised preset is not that preset: %q", got)
+	}
+	cfg, _ = parseCfg("--network", "mainnet")
+	if got := cfg.netArg(); got != " --network mainnet" {
+		t.Fatalf("netArg: %q", got)
+	}
 	if _, err = parseCfg("--network", "nope"); err == nil {
 		t.Fatal("unknown network accepted")
 	}

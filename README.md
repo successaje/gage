@@ -192,9 +192,12 @@ gage fuzz 2 --network mainnet        # finds and minimises a break by itself (ne
 ```
 
 Claim 2 is the deliberately buggy quicksort, and the 8 GNOT behind it are
-real. `gage commit 2 -- 2,2 --network mainnet --key <your gnokey key>`, then
-`gage reveal 2 --network mainnet --key <your gnokey key>` two blocks later,
-and the registry pays whoever gets there first.
+real. With a funded `gnokey` key, the registry pays whoever gets there first:
+
+```bash
+gage commit 2 --network mainnet --key <your key> -- 2,2
+gage reveal 2 --network mainnet --key <your key>     # two blocks later
+```
 
 ## CLI
 
