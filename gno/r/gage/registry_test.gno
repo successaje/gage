@@ -173,9 +173,15 @@ func TestCommitRevealRules(cur realm, t *testing.T) {
 	testing.SetRealm(user(dave))
 	uassert.AbortsWithMessage(t, cur, "gage: no commit of yours matches this input and salt", func() { Reveal(cross(cur), id, "bad", salt) })
 
-	// Nor can they re-commit Bob's hash.
+	// Copying Bob's hash gains them nothing: it is bound to Bob's address,
+	// so they cannot reveal it, and it does not get in Bob's way.
 	bobHash := pg.CommitHash("bad", salt, bob, id)
+	Commit(cross(cur), id, bobHash)
+	uassert.AbortsWithMessage(t, cur, "gage: no commit of yours matches this input and salt", func() { Reveal(cross(cur), id, "bad", salt) })
+	// Bob cannot commit the same hash twice.
+	testing.SetRealm(user(bob))
 	uassert.AbortsWithMessage(t, cur, "gage: this hash is already committed", func() { Commit(cross(cur), id, bobHash) })
+	testing.SetRealm(user(dave))
 	uassert.AbortsWithMessage(t, cur, "gage: hash must be 64 lowercase hex characters", func() { Commit(cross(cur), id, "xyz") })
 
 	// After the window.
@@ -527,4 +533,70 @@ func between(s, a, b string) string {
 	k := strings.Index(s, a)
 	s = s[k+len(a):]
 	return s[:strings.LastIndex(s, b)]
+}
+
+// An author cannot keep a sponsor's GNOT locked by extending again and
+// again: the limit is counted from the block the claim opened.
+func TestExtendCannotOutliveOpeningLimit(cur realm, t *testing.T) {
+	id := open(cur, breaksOn("bad"), gnot1, 100)
+	rec := getClaim(id)
+	limit := rec.openedHeight + MaxDuration
+
+	testing.SetRealm(user(carol))
+	fund(50 * gnot1)
+	TopUp(cross(cur), id)
+
+	// Later on, the furthest the author can reach is still the same block.
+	testing.SkipHeights(50)
+	testing.SetRealm(user(alice))
+	uassert.AbortsWithMessage(t, cur, "gage: expiry is too far ahead", func() { ExtendExpiry(cross(cur), id, height()+MaxDuration) })
+	uassert.AbortsWithMessage(t, cur, "gage: expiry is too far ahead", func() { ExtendExpiry(cross(cur), id, limit+1) })
+	ExtendExpiry(cross(cur), id, limit)
+	uassert.Equal(t, limit, rec.expiry)
+	uassert.AbortsWithMessage(t, cur, "gage: expiry can only move later", func() { ExtendExpiry(cross(cur), id, limit) })
+
+	// At the limit the sponsor is repaid in full.
+	testing.SkipHeights(MaxDuration)
+	carolBefore := bal(carol)
+	testing.SetRealm(user(carol))
+	Settle(cross(cur), id)
+	uassert.Equal(t, carolBefore+50*gnot1, bal(carol))
+}
+
+// Copying a pending commit's hash does not block its owner, and the copier
+// cannot use it.
+func TestCopiedHashDoesNotBlockTheOwner(cur realm, t *testing.T) {
+	id := open(cur, breaksOn("bad"), 3*gnot1, 5000)
+	bobHash := pg.CommitHash("bad", salt, bob, id)
+
+	// Dave sees Bob's transaction and gets the same hash in first.
+	testing.SetRealm(user(dave))
+	Commit(cross(cur), id, bobHash)
+	testing.SetRealm(user(bob))
+	Commit(cross(cur), id, bobHash)
+
+	testing.SkipHeights(RevealDelay)
+	testing.SetRealm(user(dave))
+	uassert.AbortsWithMessage(t, cur, "gage: no commit of yours matches this input and salt", func() { Reveal(cross(cur), id, "bad", salt) })
+
+	bobBefore := bal(bob)
+	testing.SetRealm(user(bob))
+	uassert.Equal(t, "broken", Reveal(cross(cur), id, "bad", salt))
+	uassert.Equal(t, bobBefore+3*gnot1, bal(bob))
+}
+
+func TestActivityOffsets(cur realm, t *testing.T) {
+	open(cur, breaksOn("bad"), gnot1, 100)
+	uassert.Equal(t, ListActivity(0, 5), ListActivity(-1, 5))
+	uassert.True(t, strings.Contains(ListActivity(1_000_000, 5), `"items":[]`), ListActivity(1_000_000, 5))
+}
+
+// The author page shows what a Held claim returned, not zero.
+func TestAuthorPageShowsReturnedAmount(cur realm, t *testing.T) {
+	id := open(cur, breaksOn("bad"), 7*gnot1, 40)
+	testing.SkipHeights(60)
+	testing.SetRealm(user(alice))
+	Settle(cross(cur), id)
+	row := claimRow(getClaim(id), height())
+	uassert.True(t, strings.Contains(row, "| held | 7 |"), row)
 }

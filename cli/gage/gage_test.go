@@ -403,3 +403,42 @@ func TestHarnessQuotesInputs(t *testing.T) {
 		}
 	}
 }
+
+func TestNetworkPresets(t *testing.T) {
+	for _, k := range []string{"GAGE_NETWORK", "GAGE_REMOTE", "GAGE_CHAIN_ID", "GAGE_REGISTRY"} {
+		t.Setenv(k, "")
+	}
+	parseCfg := func(args ...string) (config, error) {
+		var cfg config
+		_, err := parse(newFlags("test", &cfg), args)
+		return cfg, err
+	}
+
+	cfg, err := parseCfg()
+	if err != nil || cfg.chainID != "dev" || cfg.registry != "gno.land/r/gage/gage" {
+		t.Fatalf("default: %+v %v", cfg, err)
+	}
+	cfg, err = parseCfg("--network", "mainnet", "2")
+	if err != nil || cfg.chainID != "gnoland-1" || cfg.remote != "https://rpc.gno.land:443" || cfg.registry != deployedRegistry {
+		t.Fatalf("mainnet: %+v %v", cfg, err)
+	}
+	// A later flag overrides one field of the preset.
+	cfg, _ = parseCfg("--network", "onyx", "--remote", "http://example.test")
+	if cfg.chainID != "onyx-1" || cfg.remote != "http://example.test" {
+		t.Fatalf("override: %+v", cfg)
+	}
+	if _, err = parseCfg("--network", "nope"); err == nil {
+		t.Fatal("unknown network accepted")
+	}
+
+	t.Setenv("GAGE_NETWORK", "mainnet")
+	cfg, _ = parseCfg()
+	if cfg.chainID != "gnoland-1" {
+		t.Fatalf("GAGE_NETWORK: %+v", cfg)
+	}
+	t.Setenv("GAGE_CHAIN_ID", "other")
+	cfg, _ = parseCfg()
+	if cfg.chainID != "other" || cfg.registry != deployedRegistry {
+		t.Fatalf("env override: %+v", cfg)
+	}
+}

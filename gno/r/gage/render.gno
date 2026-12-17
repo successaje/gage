@@ -78,8 +78,15 @@ func claimRow(rec *claimRec, h int64) string {
 			left = "expired"
 		}
 	}
+	// Open: the pot. Broken: what was paid out. Held: what went back.
+	amount := rec.pot + rec.payout
+	if rec.state == Held {
+		for _, bk := range rec.backers {
+			amount += bk.amount
+		}
+	}
 	return "| [" + u(rec.id) + "](" + link("claim/"+u(rec.id)) + ") | " + md(rec.meta.Title) + " | " +
-		rec.displayState(h) + " | " + gnot(rec.pot+rec.payout) + " | " + left + " | " + authorLink(rec.author) + " |\n"
+		rec.displayState(h) + " | " + gnot(amount) + " | " + left + " | " + authorLink(rec.author) + " |\n"
 }
 
 const claimHead = "| # | Claim | State | GNOT | Expires in | Author |\n|---|---|---|---|---|---|\n"

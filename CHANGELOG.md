@@ -2,10 +2,43 @@
 
 All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow
-[Semantic Versioning](https://semver.org/). `v0.1.0` will be tagged at the
-first testnet deployment.
+[Semantic Versioning](https://semver.org/). `v0.1.0` is the version deployed on mainnet.
 
 ## [Unreleased]
+
+Changes on `main` after `v0.1.0`. The registry changes are **not deployed**:
+a realm's code cannot be replaced at its path, so they wait for the next
+registry version (see decision 14).
+
+### Fixed
+
+- **Registry: an author could keep a sponsor's GNOT locked.** `ExtendExpiry`
+  measured its limit from the current block, so repeated extensions had no
+  end. The limit is now `openedHeight + MaxDuration`, fixed when the claim
+  opens.
+- **Registry: a copied hash could block a challenger.** `Commit` refused a
+  hash that anyone had already committed on the claim. A hash is bound to its
+  challenger's address, so a copy is useless to the copier, yet it stopped the
+  owner. Duplicates are now refused per challenger only.
+- **Registry: `ListActivity` with a negative offset** failed instead of
+  returning the newest events.
+- **Registry pages: the author page showed 0 GNOT for Held claims.** It now
+  shows what was returned.
+- **Web: the claims list, claim page and profile scrolled sideways on
+  phones.**
+
+### Added
+
+- **CLI: `--network local|onyx|mainnet`** (and `GAGE_NETWORK`) sets the RPC
+  endpoint, chain id and registry together.
+- Tests for each fix above and for the network presets.
+- README: screenshots of the hosted app, use cases, and the demo video.
+
+## [0.1.0] - 2026-12-17
+
+The version deployed on Gno.land mainnet (`gnoland-1`) and the Onyx testnet,
+and the one submitted to the Gnome Tavern hackathon.
+
 
 ### Added
 
@@ -41,9 +74,10 @@ first testnet deployment.
 - **Docs**: research notes, decision records, architecture, threat model,
   demo script, roadmap.
 
-### Not done yet
+### Known limits of 0.1.0
 
-- No deployment on a public network.
+- The two registry issues listed under Unreleased are present in the deployed
+  realm. See `SECURITY.md`.
 - The Adena adapter follows Adena's documentation but has not been run
-  against the extension.
-- No demo video or GIF has been recorded.
+  against the extension. Reads and the free try need no wallet; the full
+  break has been run from the CLI and from the web app's local dev wallet.

@@ -180,6 +180,22 @@ bin/gage reveal 3                 # two blocks later: paid in this transaction
 
 (Claim ids depend on load order; `gage list` shows them.)
 
+## Try a mainnet claim from your terminal
+
+No key and no GNOT needed to read or to try an input:
+
+```bash
+go install github.com/successaje/gage/cli/gage@latest
+gage list --network mainnet
+gage try 2 2,2 --network mainnet     # BROKEN: output has a different length than the input
+gage fuzz 2 --network mainnet        # finds and minimises a break by itself (needs the gno binary)
+```
+
+Claim 2 is the deliberately buggy quicksort, and the 8 GNOT behind it are
+real. `gage commit 2 -- 2,2 --network mainnet --key <your gnokey key>`, then
+`gage reveal 2 --network mainnet --key <your gnokey key>` two blocks later,
+and the registry pays whoever gets there first.
+
 ## CLI
 
 ```bash
@@ -243,6 +259,12 @@ On mainnet, four example claims are open with 22 GNOT at stake. A fifth
 example (kv) is deployed but was still waiting for a package approver when
 this was written. Example claims deployed by the maintainers are titled
 "Example: ...".
+
+The deployed registry is the code tagged
+[`v0.1.0`](https://github.com/successaje/gage/releases/tag/v0.1.0). `main`
+is two small registry fixes ahead of it, found by a review after deployment;
+they are listed in [SECURITY.md](SECURITY.md#11-known-issues-in-the-deployed-registry-v010)
+and will ship as a new registry version.
 
 ## Contributing
 

@@ -192,7 +192,7 @@ export function Explore() {
         {claims.isError ? (
           <ChainError error={claims.error} retry={() => claims.refetch()} />
         ) : claims.isLoading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 6 }, (_, i) => (
               <ClaimCardSkeleton key={i} />
             ))}
@@ -221,7 +221,7 @@ export function Explore() {
             Nothing matches this state and search together.
           </EmptyState>
         ) : view === "grid" ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((c) => (
               <ClaimCard key={c.id} claim={c} />
             ))}

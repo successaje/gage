@@ -135,7 +135,9 @@ func TopUp(cur realm, id uint64) {
 }
 
 // ExtendExpiry moves the expiry later. Only the author, only while the
-// claim is still Open and unexpired, and never earlier.
+// claim is still Open and unexpired, and never earlier. The limit is counted
+// from the block the claim opened, not from now, so repeated extensions
+// cannot hold a sponsor's GNOT past openedHeight+MaxDuration.
 func ExtendExpiry(cur realm, id uint64, newExpiry int64) {
 	assertIdle()
 	who := cur.Previous().Address()
@@ -150,7 +152,7 @@ func ExtendExpiry(cur realm, id uint64, newExpiry int64) {
 	if newExpiry <= rec.expiry {
 		panic("gage: expiry can only move later")
 	}
-	if newExpiry > h+MaxDuration {
+	if newExpiry > rec.openedHeight+MaxDuration {
 		panic("gage: expiry is too far ahead")
 	}
 	old := rec.expiry
@@ -180,7 +182,10 @@ func Commit(cur realm, id uint64, hash string) {
 	live := 0
 	for k := range rec.commits {
 		c := &rec.commits[k]
-		if c.hash == hash {
+		// A hash binds its challenger's address, so only its owner can
+		// reveal it. Refusing a copy from anyone else would let them block
+		// the owner by committing the same hash first.
+		if c.hash == hash && c.challenger == who {
 			panic("gage: this hash is already committed")
 		}
 		if c.challenger == who && c.status == commitLive && h <= revealDeadline(c.height) {

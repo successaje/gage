@@ -247,6 +247,9 @@ func ListActivity(offset, limit int) string {
 	if limit <= 0 || limit > 100 {
 		limit = 100
 	}
+	if offset < 0 {
+		offset = 0
+	}
 	items := []string{}
 	for k := len(feed) - 1 - offset; k >= 0 && len(items) < limit; k-- {
 		items = append(items, activityJSON(k, &feed[k]))

@@ -1,16 +1,35 @@
 # Roadmap
 
-What comes after the first testnet deployment. Nothing here is done; dates
-are intentions, not promises.
+What comes after `v0.1.0`. Nothing under "Next" or later is done; dates are
+intentions, not promises.
 
-## Next: testnet release (v0.1.0)
+## Done: v0.1.0 (2026-12-17)
 
-- Deploy the registry, the interface package and the example claims to Onyx
-  (`make deploy-testnet`), stake on the examples, and break the buggy
-  quicksort claim on chain in the demo.
-- Host the web app, point it at the deployment, tag `v0.1.0`.
-- Run the Adena flows by hand on testnet (connect, stake, commit, reveal,
-  deploy from the wizard) and fix whatever the documentation did not tell us.
+- Registry, interface package and example claims deployed on the Onyx testnet
+  and on Gno.land mainnet, with stakes on the examples.
+- Web app hosted at <https://gage-web.vercel.app>, reading mainnet.
+- One independent code review of `r/gage` and `p/gage`.
+
+## Next: registry v2
+
+The review found two design flaws and one scaling limit. The first two are
+fixed on `main`; all three ship together as a new registry at a new path,
+because a realm's code cannot be replaced.
+
+- **Extension limit counted from the opening block** (fixed on `main`).
+- **Duplicate commits refused per challenger only** (fixed on `main`).
+- **Bounded storage.** Move claims, commits and the per-address indexes into
+  `avl.Tree`, and drop the on-chain activity log in favour of the events the
+  registry already emits, so the cost of a transaction stops growing with
+  history.
+- **Index a claim under its author when it is staked**, not when it
+  registers, so nobody can attach unstaked claims to someone else's profile.
+- **Hostile-realm tests on the money path**: a panic break, an attempted
+  callback and a state flip, each through a real stake, commit and reveal.
+- **Run the Adena flows by hand** (connect, stake, commit, reveal, deploy
+  from the wizard) and fix whatever the documentation did not tell us.
+- **A first external break.** The buggy quicksort example on mainnet has
+  8 GNOT behind it for whoever takes it.
 
 ## Soon after
 
@@ -26,15 +45,6 @@ are intentions, not promises.
 - **Indexer (optional).** A small service on `gnolang/tx-indexer` for the
   activity feed and leaderboards once history outgrows in-realm lists. The
   site keeps working without it.
-
-## Mainnet
-
-Gage moves GNOT between accounts, so it waits for GNOT transfers to be
-enabled on mainnet (`gnoland-1`). Before deploying there:
-
-- an independent review of `r/gage` and `p/gage`;
-- a period on testnet with real stakes and at least one external break;
-- a decision on the namespace the registry lives under.
 
 ## Later
 

@@ -37,12 +37,43 @@ func env(name, def string) string {
 	return def
 }
 
+// network is a named set of connection settings.
+type network struct{ remote, chainID, registry string }
+
+// deployedRegistry is the registry this project deployed on public networks.
+const deployedRegistry = "gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage"
+
+var networks = map[string]network{
+	"local":   {"http://127.0.0.1:26657", "dev", "gno.land/r/gage/gage"},
+	"onyx":    {"https://rpc.onyx.testnets.gno.land:443", "onyx-1", deployedRegistry},
+	"mainnet": {"https://rpc.gno.land:443", "gnoland-1", deployedRegistry},
+}
+
+// useNetwork points cfg at a named network.
+func useNetwork(cfg *config, name string) error {
+	n, ok := networks[name]
+	if !ok {
+		return fmt.Errorf("unknown network %q (use local, onyx or mainnet)", name)
+	}
+	cfg.remote, cfg.chainID, cfg.registry = n.remote, n.chainID, n.registry
+	return nil
+}
+
 // newFlags returns a FlagSet for a command with the global flags attached.
+// Settings are taken, weakest first, from: the local defaults, GAGE_NETWORK,
+// the per-setting environment variables, then flags in the order given.
 func newFlags(name string, cfg *config) *flag.FlagSet {
 	fs := flag.NewFlagSet("gage "+name, flag.ContinueOnError)
-	fs.StringVar(&cfg.remote, "remote", env("GAGE_REMOTE", "http://127.0.0.1:26657"), "RPC endpoint of the chain")
-	fs.StringVar(&cfg.chainID, "chain-id", env("GAGE_CHAIN_ID", "dev"), "chain id")
-	fs.StringVar(&cfg.registry, "registry", env("GAGE_REGISTRY", "gno.land/r/gage/gage"), "package path of the Gage registry realm")
+	base := networks["local"]
+	if n, ok := networks[os.Getenv("GAGE_NETWORK")]; ok {
+		base = n
+	}
+	fs.Func("network", "local, onyx or mainnet: sets --remote, --chain-id and --registry together", func(v string) error {
+		return useNetwork(cfg, v)
+	})
+	fs.StringVar(&cfg.remote, "remote", env("GAGE_REMOTE", base.remote), "RPC endpoint of the chain")
+	fs.StringVar(&cfg.chainID, "chain-id", env("GAGE_CHAIN_ID", base.chainID), "chain id")
+	fs.StringVar(&cfg.registry, "registry", env("GAGE_REGISTRY", base.registry), "package path of the Gage registry realm")
 	fs.StringVar(&cfg.key, "key", env("GAGE_KEY", ""), "gnokey key name or address to sign with")
 	fs.StringVar(&cfg.home, "home", env("GAGE_KEY_HOME", ""), "gnokey home directory (default: gnokey's own)")
 	fs.Int64Var(&cfg.gasWanted, "gas-wanted", 30_000_000, "gas limit for transactions")

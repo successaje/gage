@@ -270,3 +270,29 @@ five examples about three hours after submission; the storage deposit (about
 15 GNOT) was charged at that point, not at submission. The deploy script checks `vm/qinertpaths` as well as
 `vm/qfile`, so running it again before approval submits nothing twice. The web
 app enables mainnet now that the registry is live.
+
+## 14. Fixes after deployment stay on `main` until a new registry version
+
+**Context.** A review on 2026-12-17, after the mainnet deployment, found two
+design flaws in the registry. An author could extend a claim's expiry again
+and again, because the limit was counted from the current block, which locks
+a sponsor's top-up for as long as the author likes. And `Commit` refused any
+hash already committed on the claim, so someone who copied a pending hash
+could block its owner even though the copy was useless to them. Neither lets
+anyone take the pot.
+
+A realm's code cannot be replaced at its path, and a new package on mainnet
+waits for an approver (decision 13), so a fixed registry could not be live
+before the submission deadline.
+
+**Decision.** Fix both on `main` with tests, tag the deployed code as
+`v0.1.0`, and say plainly which is which. The fixed registry will be deployed
+at a new path (`.../gage/v2`) rather than patched in place, and claims will be
+free to register with either.
+
+**Consequences.** The source in this repository's `main` branch is two small
+changes ahead of the source on chain. The chain is the authority for what the
+deployed registry does: read it with `vm/qfile`, or check out `v0.1.0`.
+Until v2 is live, a sponsor of a claim on the deployed registry should assume
+the author can extend it, and a challenger whose commit is refused as a
+duplicate should commit again with a new salt. `SECURITY.md` lists both.

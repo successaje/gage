@@ -145,7 +145,27 @@ Standing uses floor division, but Standing is a score, not money.
 - On Gno the caller of a transaction pays a storage deposit for the bytes it
   adds, so filling the registry with junk costs the spammer.
 - The activity log and commit lists grow without bound. Getters page through
-  them. This is a scaling limit, not a safety one.
+  them. Every transaction that appends to them pays for it, so at large scale
+  this becomes a cost and liveness limit as well. The planned fix is to key
+  them in `avl.Tree` and drop the on-chain log in favour of the events the
+  registry already emits (see `docs/roadmap.md`).
+
+### 11. Known issues in the deployed registry (v0.1.0)
+
+Found by review after deployment, fixed on `main`, not yet on chain (a realm
+cannot be replaced at its path; see decision 14). Neither lets anyone take a
+pot.
+
+- **An author can extend a claim repeatedly.** In v0.1.0 the limit on
+  `ExtendExpiry` is counted from the current block. A sponsor's top-up
+  therefore stays locked for as long as the author keeps extending. On `main`
+  the limit is fixed at `openedHeight + MaxDuration`. Until that is deployed:
+  sponsor only claims whose author you trust to let them expire.
+- **A copied commit hash blocks its owner.** In v0.1.0 `Commit` refuses a
+  hash that anyone has already committed on the claim. The copier cannot
+  reveal it, because the hash includes the challenger's address, but the
+  owner's transaction fails. Committing again with a new salt works. On
+  `main` duplicates are refused per challenger only.
 
 ## Out of scope
 
@@ -156,5 +176,6 @@ Standing uses floor division, but Standing is a score, not money.
 
 ## Status
 
-The contracts have not been audited by a third party. The test suite is in
-`gno/` (`make test-gno`).
+The contracts have not been audited by a third party. They have had one
+independent code review, whose findings are in section 11 and in the
+changelog. The test suite is in `gno/` (`make test-gno`).

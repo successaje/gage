@@ -80,7 +80,7 @@ export function ClaimView({ id, initial }: { id: number; initial: Claim | null }
         </div>
         <h1 className="display mt-4 max-w-3xl text-2xl sm:text-3xl">{cleanTitle(c.title)}</h1>
 
-        <div className="mt-7 grid gap-x-12 gap-y-6 sm:grid-cols-[auto_1fr]">
+        <div className="mt-7 grid grid-cols-1 gap-x-12 gap-y-6 sm:grid-cols-[auto_1fr]">
           <div>
             <p className="text-xs uppercase tracking-wide text-muted">
               {c.state === "broken"
@@ -168,7 +168,7 @@ export function ClaimView({ id, initial }: { id: number; initial: Claim | null }
         )}
       </ClaimHero>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="min-w-0">
           <Tabs<Tab>
             label="Claim details"
@@ -476,7 +476,7 @@ function ClaimSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading claim">
       <Skeleton className="h-64 w-full rounded-lg" />
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <Skeleton className="h-80 w-full rounded-lg" />
         <Skeleton className="h-80 w-full rounded-lg" />
       </div>

@@ -20,6 +20,7 @@ Every command takes these flags. Each has an environment variable.
 
 | Flag | Environment | Default | Meaning |
 |---|---|---|---|
+| `--network` | `GAGE_NETWORK` | `local` | `local`, `onyx` or `mainnet`: sets the three settings below together |
 | `--remote` | `GAGE_REMOTE` | `http://127.0.0.1:26657` | RPC endpoint |
 | `--chain-id` | `GAGE_CHAIN_ID` | `dev` | chain id |
 | `--registry` | `GAGE_REGISTRY` | `gno.land/r/gage/gage` | registry realm path |
@@ -32,7 +33,14 @@ Signing: pass `--key <name>` for a key made with `gnokey add`. The password is
 read from `GAGE_PASSWORD`, or asked for without echo. Alternatively set
 `GAGE_MNEMONIC` to sign from memory. Secrets are never printed or stored.
 
-Reading (`status`, `list`, `try`, `fuzz`) needs no key.
+Reading (`status`, `list`, `try`, `fuzz`) needs no key:
+
+```bash
+gage list --network mainnet
+gage try 2 2,2 --network mainnet
+```
+
+A flag given after `--network` overrides that one setting.
 
 Flags may come before or after arguments. Put `--` before an input that starts
 with a dash: `gage try 3 -- -1,5`.
