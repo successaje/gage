@@ -292,10 +292,25 @@ gnokey query bank/balances/g1hs4kuwvsqx5rspm4y9engmvdwmzzmgy3x4eu4q \
 The first prints what the registry owes and holds; the second is its
 account on chain. Both read 22 GNOT.
 
-No claim has been broken on a public network yet. The break and payout path
-is covered by the realm tests (including a hostile claim realm in
-`gno/tests/evil`) and shown in the demo video. The first
-break on mainnet is open to anyone: claim #2 fails on the input `2,2`.
+### A full break on the Onyx testnet
+
+On December 18, 2026 the buggy quicksort example (claim #1 on `onyx-1`) was
+broken with the input `2,2` using the `gage` CLI. The challenger was the
+deployer key breaking its own example claim, so this shows the mechanism on a
+public chain, not an outside user.
+
+| Step | Block | Transaction |
+|---|---|---|
+| Commit: only the hash is published (`GageCommit`) | `1946699` | [`25C4F45697ED…`](https://rpc.onyx.testnets.gno.land/tx?hash=0x25C4F45697ED31DE5C284A929FD9E6995184B3444F187D54BA4E19FD2BC4D6EC) |
+| Reveal: the claim fails and the registry pays 10 GNOT in the same transaction (`GageBreak`) | `1946723` | [`D2B4B56098C6…`](https://rpc.onyx.testnets.gno.land/tx?hash=0xD2B4B56098C66A2FC2237A114552A91FBB501F0B4D9A8A8320CAAF146A574FA4) |
+
+The reveal transaction carries a `bank.TransferEvent` of `10000000ugnot` from
+the registry (`g1hs4kuwvsqx5rspm4y9engmvdwmzzmgy3x4eu4q`) to the challenger,
+with the reason "output has a different length than the input". The
+registry's locked total fell from 31 to 21 GNOT and its balance matched.
+
+No claim has been broken on mainnet yet. The first break there is open to
+anyone: claim #2 fails on the input `2,2`.
 
 The deployed registry is the code tagged
 [`v0.1.0`](https://github.com/successaje/gage/releases/tag/v0.1.0). `main`
