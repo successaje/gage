@@ -263,6 +263,40 @@ example (kv) is deployed but was still waiting for a package approver when
 this was written. Example claims deployed by the maintainers are titled
 "Example: ...".
 
+### Proof on mainnet
+
+Every row is a transaction on `gnoland-1` that anyone can open.
+
+| What happened | Block | Transaction |
+|---|---|---|
+| Claim #1 (ledger) enabled by a package approver, which registered it | `2355339` | [`46E0C05575D9…`](https://rpc.gno.land/tx?hash=0x46E0C05575D9574B0A9D24C34CB08B710C3C8A987AFDCA108AF4C314BC43290D) |
+| Claim #2 (quicksort) enabled and registered | `2355340` | [`9BC030CD157E…`](https://rpc.gno.land/tx?hash=0x9BC030CD157E70F77E91DFFB8E64D9832367B18CF0B9577135194059208FF590) |
+| Claim #3 (safemath) enabled and registered | `2355341` | [`AEBC8D462EBB…`](https://rpc.gno.land/tx?hash=0xAEBC8D462EBBE758F567B060B4904F1C7BCCF3A71255FBCC5FD2B46D5116F0B8) |
+| Claim #4 (sort) enabled and registered | `2355342` | [`A350E5775936…`](https://rpc.gno.land/tx?hash=0xA350E57759365BFACC2D9B25C92C261A10CA931119416DC589ED8FC0BA9F8A1A) |
+| Staked 8 GNOT behind claim #2 (quicksort, has a planted bug) | `2355602` | [`6A1130E47C59…`](https://rpc.gno.land/tx?hash=0x6A1130E47C595AB863433969BADC56E39F1B4DFF4C55C3635F24B10DE84E8983) |
+| Staked 6 GNOT behind claim #4 (sort) | `2355605` | [`E681420DD58D…`](https://rpc.gno.land/tx?hash=0xE681420DD58DBD4A01803444E1DC560BAD6C82D7DD6C0B96EEE49B249A2F18E7) |
+| Staked 4 GNOT behind claim #1 (ledger) | `2355607` | [`8A27BCDA7F05…`](https://rpc.gno.land/tx?hash=0x8A27BCDA7F056AFAEB26B2CC638579C63C7FD9CCB23401B2CB43CE0BEFA172DB) |
+| Staked 4 GNOT behind claim #3 (safemath) | `2355609` | [`ED2B646C7A17…`](https://rpc.gno.land/tx?hash=0xED2B646C7A1752E2F0DCD90358F133708DAE402624F079B404D6EBF8B246C469) |
+
+Each stake transaction carries a `bank.TransferEvent` from the author to the
+registry and a `GageStake` event with the claim, amount and expiry. The
+registry holds exactly what it owes, which you can check without a wallet:
+
+```sh
+gnokey query vm/qeval -remote https://rpc.gno.land:443 \
+  -data 'gno.land/r/g19d0542l4vx60axmj5yhune5u2a7tcqaja0ak97/gage.Solvency()'
+gnokey query bank/balances/g1hs4kuwvsqx5rspm4y9engmvdwmzzmgy3x4eu4q \
+  -remote https://rpc.gno.land:443
+```
+
+The first prints what the registry owes and holds; the second is its
+account on chain. Both read 22 GNOT.
+
+No claim has been broken on a public network yet. The break and payout path
+is covered by the realm tests (including a hostile claim realm in
+`gno/tests/evil`) and shown in the demo video. The first
+break on mainnet is open to anyone: claim #2 fails on the input `2,2`.
+
 The deployed registry is the code tagged
 [`v0.1.0`](https://github.com/successaje/gage/releases/tag/v0.1.0). `main`
 is two small registry fixes ahead of it, found by a review after deployment;
